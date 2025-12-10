@@ -21,6 +21,8 @@ using namespace imgProc;
 
 int main (void) {
 
+	Mat dst, cdst, cdstP;
+
 	//charge et affiche l'image (� MODIFIER) :
 	string imName = "../00001.png";
 	Mat im = imread(imName);
@@ -31,7 +33,32 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	imshow("image reduite", imgProc::reduction(im,5));
+
+	// Edge detection
+	Canny(im, dst, 5, 15, 3);
+	//cvtColor(im, dst, COLOR_BGR2GRAY);
+
+
+	vector<Vec4i> linesP; // will hold the results of the detection
+	HoughLinesP(dst, linesP, 1, CV_PI/180, 50, 50, 10 ); // runs the actual detection
+
+	dst.copyTo(cdst);
+	cvtColor(cdst, cdst, COLOR_GRAY2BGR);
+
+	// Draw the lines
+	for( size_t i = 0; i < linesP.size(); i++ )
+	{
+		Vec4i l = linesP[i];
+		line( cdst, Point(l[0], l[1]), Point(l[2], l[3]), Scalar(0,0,255), 3, LINE_AA);
+	}
+
+	//imshow("image reduite", im );
+
+	//imshow("Source", imgProc::reduction(dst,5));
+
+	cdst = reduction(cdst,5);
+
+	imshow("Detected Lines (in red) - Standard Hough Line Transform", cdst);
 
 	//termine le programme lorsqu'une touche est frappee
 	waitKey(0);
