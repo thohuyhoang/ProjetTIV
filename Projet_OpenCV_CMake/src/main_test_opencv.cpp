@@ -35,9 +35,10 @@ int main (void) {
 
 
 	// Edge detection
-	Canny(im, dst, 5, 15, 3);
-	//cvtColor(im, dst, COLOR_BGR2GRAY);
+	Canny(im, dst, 50, 150, 3);
 
+	//Pour lisser car edge detection est un peu rude
+	GaussianBlur(dst, dst, cv::Size(5, 5), 0);
 
 	vector<Vec4i> linesP; // will hold the results of the detection
 	HoughLinesP(dst, linesP, 1, CV_PI/180, 50, 50, 10 ); // runs the actual detection
