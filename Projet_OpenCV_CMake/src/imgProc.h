@@ -7,7 +7,7 @@ using namespace std;
 using namespace cv;
 namespace imgProc {
     Mat reduction(Mat img,int red);
-
+    vector<Vec4i> lineDetectionHoughPLissed(Mat img,bool plot);
 }
 
 
