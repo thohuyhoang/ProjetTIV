@@ -3,9 +3,10 @@ project(Projet_OpenCV_CMake)
 
 
 set(CMAKE_CXX_STANDARD 14)
+
+set(OpenCV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../build")
 find_package(OpenCV REQUIRED)
 
-set(OpenCV_DIR "/home/isidore/Documents/INFO4/S7/TIV/Projet/build")
 include_directories(include ${OpenCV_INCLUDE_DIRS})
 
 

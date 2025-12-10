@@ -1,0 +1,16 @@
+#ifndef PROJET_OPENCV_CMAKE_UTILS_H
+#define PROJET_OPENCV_CMAKE_UTILS_H
+#include <iostream>
+using namespace std;
+
+#include "opencv2/highgui.hpp"
+using namespace cv;
+namespace imgProc {
+    Mat reduction(Mat img,int red);
+
+}
+
+
+
+
+#endif //PROJET_OPENCV_CMAKE_UTILS_H
