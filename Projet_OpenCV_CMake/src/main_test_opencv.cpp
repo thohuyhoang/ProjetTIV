@@ -8,6 +8,8 @@
 
 
 #include <iostream>
+
+#include "histogram.hpp"
 using namespace std;
 
 #include "opencv2/imgproc.hpp"
@@ -16,6 +18,8 @@ using namespace cv;
 
 #include "imgProc.cpp"
 using namespace imgProc;
+#include "recup_imagettes.cpp"
+using namespace recup_imagettes;
 
 
 int main (void) {
@@ -31,7 +35,18 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	lineDetectionHoughPLissed(im,true);
+	vector<Mat> cropped;
+	vector<Vec4i> coords;
+	crop(im,cropped,coords);
+
+	Mat crop = cropped[0];
+	imshow("test", reduction(crop, 1));
+
+	effacer_cadre_morphpo(crop);
+	imshow("test1", reduction(crop, 1));
+
+
+	// computeHistogram("eded",img_cropped[0]);
 
 	//termine le programme lorsqu'une touche est frappee
 	waitKey(0);
