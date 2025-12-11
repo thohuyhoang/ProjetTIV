@@ -46,42 +46,56 @@ namespace imgProc {
         return linesP;
     }
 
-    Mat bandeauBoxes(Mat im, bool plot)
+
+    int scripteurFromBandeau(Mat bandeau)
     {
+        //Je convertis l'image en noir et blanc puis applique un seuil pour une analyse plus simple
         Mat img_gray;
-        cvtColor(im,img_gray ,COLOR_BGR2GRAY);
+        cvtColor(bandeau,img_gray ,COLOR_BGR2GRAY);
+
         Mat thresh;
-        threshold(img_gray, thresh, 150, 255, THRESH_BINARY);
-        imshow("Binary image", thresh);
+        threshold(img_gray, thresh, 130, 255, THRESH_BINARY);
+
+
+
+
+        const int longueur = bandeau.size[0];
+        const int largeur = bandeau.size[1];
+
+
+        float taille_case = largeur/15.0;
+
+
+        cout << "taille = " << floor(taille_case) << endl;
+        cout << "largeur = " << largeur << endl;
+        //Scalar intensity = im.at<uchar>(Point(0, 0));
+        imshow("Opened", thresh);
 
         waitKey(0);
-
-        imwrite("image_thres1.jpg", thresh);
-
-        Mat opened;
-
-        //Ouverture pour virer les chiffres
-        //On créé l'élement structurant (ici un carré de 5,5)
-        Mat kernel = getStructuringElement(MORPH_RECT,Size(5,5),Point(-1,-1));
-        morphologyEx(img_gray,opened,MORPH_OPEN,);
         destroyAllWindows();
 
+        int numscripteur =0;
 
-        // detect the contours on the binary image using cv2.CHAIN_APPROX_NONE
-        vector<vector<Point>> contours;
-        vector<Vec4i> hierarchy;
+        for (int i = 0; i < 15; i++)
+        {
 
+            bool test = false;
+            cout << "i =" << i <<endl;
+            for (int j = -5; j < 6; j++) //Je teste les 10 pixels aux alentours, si l'un est blanc, alors c'est une case
+            {
+                Scalar intensity = thresh.at<uchar>(Point(floor(taille_case*i+taille_case/2+j), longueur/2));
 
-        findContours(thresh, contours, hierarchy, RETR_TREE, CHAIN_APPROX_NONE);
-        // draw contours on the original image
-        Mat image_copy = im.clone();
-        drawContours(image_copy, contours, -1, Scalar(0, 255, 0), 2);
-        imshow("None approximation", image_copy);
-        waitKey(0);
-        imwrite("contours_none_image1.jpg", image_copy);
-        destroyAllWindows();
-        return image_copy;
-
+                if (intensity[0]==255)
+                {
+                    test = true;
+                }
+            }
+            if (test)
+            {
+                numscripteur+= pow(2.0,14-i);
+            }
+        }
+        return numscripteur;
 
 
     }

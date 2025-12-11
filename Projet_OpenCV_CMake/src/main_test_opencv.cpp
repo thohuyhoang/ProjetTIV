@@ -31,7 +31,7 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	string bandeauName = "../bordure.png";
+	string bandeauName = "../bordure2.png";
 	Mat bandeau = imread(bandeauName);
 	bandeauBoxes(bandeau,true);
 
