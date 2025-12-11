@@ -31,11 +31,11 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	string bandeauName = "../bordure2.png";
+	string bandeauName = "../bordure3.png";
 	Mat bandeau = imread(bandeauName);
-	bandeauBoxes(bandeau,true);
+	cout << "Numéro du bandeau fourni : " << scripteurFromBandeau(bandeau) << endl;
 
-	//lineDetectionHoughPLissed(im,true);
+
 
 	//termine le programme lorsqu'une touche est frappee
 	waitKey(0);

@@ -65,22 +65,12 @@ namespace imgProc {
 
         float taille_case = largeur/15.0;
 
-
-        cout << "taille = " << floor(taille_case) << endl;
-        cout << "largeur = " << largeur << endl;
-        //Scalar intensity = im.at<uchar>(Point(0, 0));
-        imshow("Opened", thresh);
-
-        waitKey(0);
-        destroyAllWindows();
-
         int numscripteur =0;
 
         for (int i = 0; i < 15; i++)
         {
 
             bool test = false;
-            cout << "i =" << i <<endl;
             for (int j = -5; j < 6; j++) //Je teste les 10 pixels aux alentours, si l'un est blanc, alors c'est une case
             {
                 Scalar intensity = thresh.at<uchar>(Point(floor(taille_case*i+taille_case/2+j), longueur/2));
@@ -95,6 +85,11 @@ namespace imgProc {
                 numscripteur+= pow(2.0,14-i);
             }
         }
+
+        //Au cas où y'a besoin de renvoyer autre chose
+        int scripteur = numscripteur%100;
+        int numimage = numscripteur-scripteur*100;
+
         return numscripteur;
 
 
