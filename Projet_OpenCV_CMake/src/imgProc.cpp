@@ -47,6 +47,58 @@ namespace imgProc {
     }
 
 
+    int scripteurFromBandeau(Mat bandeau)
+    {
+        //Je convertis l'image en noir et blanc puis applique un seuil pour une analyse plus simple
+        Mat img_gray;
+        cvtColor(bandeau,img_gray ,COLOR_BGR2GRAY);
+
+        Mat thresh;
+        threshold(img_gray, thresh, 130, 255, THRESH_BINARY);
+
+
+
+
+        const int longueur = bandeau.size[0];
+        const int largeur = bandeau.size[1];
+
+
+        float taille_case = largeur/15.0;
+
+        int numscripteur =0;
+
+        for (int i = 0; i < 15; i++)
+        {
+
+            bool test = false;
+            for (int j = -5; j < 6; j++) //Je teste les 10 pixels aux alentours, si l'un est blanc, alors c'est une case
+            {
+                Scalar intensity = thresh.at<uchar>(Point(floor(taille_case*i+taille_case/2+j), longueur/2));
+
+                if (intensity[0]==255)
+                {
+                    test = true;
+                }
+            }
+            if (test)
+            {
+                numscripteur+= pow(2.0,14-i);
+            }
+        }
+
+        //Au cas où y'a besoin de renvoyer autre chose
+        int scripteur = numscripteur%100;
+        int numimage = numscripteur-scripteur*100;
+
+        return numscripteur;
+
+
+    }
+
+
+
 }
+
+
 
 

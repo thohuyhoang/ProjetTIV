@@ -31,7 +31,11 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	lineDetectionHoughPLissed(im,true);
+	string bandeauName = "../bordure3.png";
+	Mat bandeau = imread(bandeauName);
+	cout << "Numéro du bandeau fourni : " << scripteurFromBandeau(bandeau) << endl;
+
+
 
 	//termine le programme lorsqu'une touche est frappee
 	waitKey(0);
