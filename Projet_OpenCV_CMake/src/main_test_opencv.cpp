@@ -31,7 +31,11 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	lineDetectionHoughPLissed(im,true);
+	string bandeauName = "../bordure.png";
+	Mat bandeau = imread(bandeauName);
+	bandeauBoxes(bandeau,true);
+
+	//lineDetectionHoughPLissed(im,true);
 
 	//termine le programme lorsqu'une touche est frappee
 	waitKey(0);

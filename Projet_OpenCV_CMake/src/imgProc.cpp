@@ -46,7 +46,50 @@ namespace imgProc {
         return linesP;
     }
 
+    Mat bandeauBoxes(Mat im, bool plot)
+    {
+        Mat img_gray;
+        cvtColor(im,img_gray ,COLOR_BGR2GRAY);
+        Mat thresh;
+        threshold(img_gray, thresh, 150, 255, THRESH_BINARY);
+        imshow("Binary image", thresh);
+
+        waitKey(0);
+
+        imwrite("image_thres1.jpg", thresh);
+
+        Mat opened;
+
+        //Ouverture pour virer les chiffres
+        //On créé l'élement structurant (ici un carré de 5,5)
+        Mat kernel = getStructuringElement(MORPH_RECT,Size(5,5),Point(-1,-1));
+        morphologyEx(img_gray,opened,MORPH_OPEN,);
+        destroyAllWindows();
+
+
+        // detect the contours on the binary image using cv2.CHAIN_APPROX_NONE
+        vector<vector<Point>> contours;
+        vector<Vec4i> hierarchy;
+
+
+        findContours(thresh, contours, hierarchy, RETR_TREE, CHAIN_APPROX_NONE);
+        // draw contours on the original image
+        Mat image_copy = im.clone();
+        drawContours(image_copy, contours, -1, Scalar(0, 255, 0), 2);
+        imshow("None approximation", image_copy);
+        waitKey(0);
+        imwrite("contours_none_image1.jpg", image_copy);
+        destroyAllWindows();
+        return image_copy;
+
+
+
+    }
+
+
 
 }
+
+
 
 
