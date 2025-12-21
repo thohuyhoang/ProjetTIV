@@ -2,16 +2,16 @@
 // Created by isidore on 11/12/2025.
 //
 
-#include "recup_imagettes.h"
+#include "../include/recup_imagettes.h"
 
 #include <iostream>
-#include <map>
+#include <numeric>
 #include <vector>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/core/mat.hpp>
 
-#include "imgProc.h"
+#include "../include/imgProc.h"
 
 using namespace cv;
 using namespace std;
@@ -19,18 +19,19 @@ using namespace imgProc;
 
 namespace recup_imagettes {
 
-    void crop(Mat im, vector<Mat>& img_cropped,vector<Vec4i> coords) {
+    void crop(Mat im, vector<CropImg>& cropImgs) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
-        int EPS_NETTOYAGE = 50; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
+        //TODO: mettre le threshold en fonction de la taille de l'image
+        int EPS_NETTOYAGE = 100; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
 
         // Convertir en niveau de gris
         Mat img_gray;
         cvtColor(im, img_gray, cv::COLOR_BGR2GRAY);
 
-        //TODO: verifier que le template est bien droit
+        //TODO: verifier que le template soit bien droit
 
         // Charger le template
-        Mat templateImg = imread("../template_box.png", cv::IMREAD_GRAYSCALE);
+        Mat templateImg = imread("../template_box2.png", cv::IMREAD_GRAYSCALE);
         if (templateImg.empty()) {
             std::cerr << "Erreur : impossible de lire le template" << std::endl;
             exit(-1);
@@ -55,20 +56,51 @@ namespace recup_imagettes {
             }
         }
 
+        vector<vector<Vec4i>> squaresTemp;
+        squaresTemp.resize(35);
         vector<Vec4i> squaresNettoye;
 
-        //Nettoyer TODO: prendre la moyenne (ou médiane) de ceux qui se ressemblent plutot que le premier
+        //Classe les carrés trouvés par similitudes (haut gauche du carré à peu pres au même endroit)
+        int current_label = 0;
         for (Vec4i sq : squares) {
-            bool add = true;
-            for (Vec4i sq2 : squaresNettoye) {
-                if ( sqrt(pow(sq[0] - sq2[0],2) + pow(sq[1] - sq2[1],2)) <= EPS_NETTOYAGE) {
-                    add = false;
-                    break;
+            int add = 0;
+            bool trouve = false;
+
+            for (int i=0;i<squaresTemp.size();i++) {
+                if (!trouve) {
+                    for (Vec4i sq2 : squaresTemp[i]) {
+                        if (sqrt(pow(sq[0] - sq2[0],2) + pow(sq[1] - sq2[1],2)) <= EPS_NETTOYAGE) {
+                            add = i;
+                            trouve = true;
+                            break;
+                        }
+                    }
                 }
             }
-            if (add) {
-                squaresNettoye.push_back(sq);
+            if (!trouve) {
+                add = current_label++;
             }
+
+            //Tester qu'une classe en trop n'ait pas été détectée
+            if (add > 34){throw invalid_argument("Trop d'imagettes detectées");}
+
+            squaresTemp[add].push_back(sq);
+        }
+
+        for (int i=0;i<squaresTemp.size();i++) {
+            if (squaresTemp[i].size() == 0) {
+                throw invalid_argument("Pas assez d'imagettes detectées (" + to_string(i) + ")" );
+            }
+        }
+
+        //Prend le carré médiant pour essayer de ne pas prendre un carré mal pris
+        for (vector<Vec4i> labels : squaresTemp) {
+            std::sort(labels.begin(), labels.end(),
+                [](Vec4i sq1, Vec4i sq2) {
+                    return (pow(sq1[0],2) + pow(sq1[1],2)) < (pow(sq2[0],2) + pow(sq2[1],2));
+                });
+
+            squaresNettoye.push_back(labels[labels.size()/2]);
         }
 
         //Crop les images suivant les rectangles detectes
@@ -76,11 +108,32 @@ namespace recup_imagettes {
             Rect roi(sq[0], sq[1], abs(sq[2]-sq[0]),abs(sq[3]-sq[1]) );
             Mat imCropped = im(roi);
 
-            img_cropped.push_back(im(roi));
-            coords.push_back(sq);
+            cropImgs.push_back(CropImg{im(roi),sq});
         }
 
         std::cout << squares.size()<< " detectés, " << squaresNettoye.size() << " après nettoyage" << std::endl;
+    }
+
+    void effacer_cadre_rognage(Mat& crop) {
+        //TODO : faire en sorte que tous aient la même taille
+        int largeur_cadre = 5;
+        Rect roi(largeur_cadre, largeur_cadre, crop.cols - largeur_cadre*2,crop.rows - largeur_cadre*2);
+        crop = crop(roi);
+    }
+
+    void trier_imagettes(vector<CropImg>& crop_img_vector){
+        int gamma = 20;
+
+        //TODO: comprendre pourquoi il y a une erreur (qui n'empeche pas le fonctionnement)
+        std::sort(crop_img_vector.begin(), crop_img_vector.end(),
+        [gamma](const CropImg& a,const CropImg& b) {
+            int diffY = a.coord[1] - b.coord[1];
+            if (std::abs(diffY) > gamma) {
+                return a.coord[1] < b.coord[1];
+            }
+            return a.coord[0] < b.coord[0];
+    });
+
     }
 
     void effacer_cadre_morphpo(Mat& crop) {
@@ -90,7 +143,7 @@ namespace recup_imagettes {
 
         cvtColor(crop,crop,cv::COLOR_BGR2GRAY);
 
-        cv::threshold(crop, crop, 200,255,THRESH_BINARY);
+        threshold(crop, crop, 200,255,THRESH_BINARY);
 
         Mat elementGarderVertical = getStructuringElement(
             MORPH_RECT,
@@ -141,7 +194,4 @@ namespace recup_imagettes {
                  Point(-1, -1), 1);
 
     }
-
-
-
 }
