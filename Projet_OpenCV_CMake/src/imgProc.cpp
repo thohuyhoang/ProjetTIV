@@ -2,9 +2,12 @@
 // Created by isidore on 10/12/2025.
 //
 
-#include "imgProc.h"
+#include "../include/imgProc.h"
 
 #include <opencv2/imgproc.hpp>
+
+#include "../include/recup_imagettes.h"
+using namespace recup_imagettes;
 
 namespace imgProc {
 
@@ -46,6 +49,29 @@ namespace imgProc {
         return linesP;
     }
 
+    void extraire_imagettes(const Mat& img,const string& path) {
+        //Extrait les imagettes en différentes images
+        vector<CropImg> cropped;
+        crop(img,cropped);
+
+        //Efface tous les cadres
+        for_each(cropped.begin(),cropped.end(),
+            [](CropImg& crop_img) {
+                effacer_cadre_rognage(crop_img.img);
+            });
+
+        //Tri les imagettes pour avoir leur position dans l'image (de haut en bas et de gauche à droite)
+        trier_imagettes(cropped);
+
+        //Sauvegarde les imagette dans un dossier
+        for (int i=0;i<cropped.size();i++) {
+            string new_path = path + "/imagette_" + to_string(i) + ".png";
+            bool success = imwrite(new_path, cropped[i].img);
+            if (!success) {
+                std::cerr << "Erreur : Impossible d'écrire dans " << new_path << std::endl;
+            }
+        }
+    }
 
     int scripteurFromBandeau(Mat bandeau)
     {
@@ -98,7 +124,3 @@ namespace imgProc {
 
 
 }
-
-
-
-
