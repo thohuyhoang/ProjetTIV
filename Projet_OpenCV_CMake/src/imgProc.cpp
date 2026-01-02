@@ -121,6 +121,184 @@ namespace imgProc {
 
     }
 
+    cv::Mat rotate_image(const string& lien_d_image,double angle_d_image) {
+
+	// Load the image
+	cv::Mat image = cv::imread(lien_d_image);
+	if (image.empty()) {
+		std::cout << "Could not load the image!" << std::endl;
+		//return -1;
+	}
+
+	// Get image dimensions
+	int height = image.rows;
+	int width = image.cols;
+
+	// Define the rotation center (usually the center of the image)
+	cv::Point2f center(width / 2.0f, height / 2.0f);
+
+	// Define the angle of rotation (in degrees)
+	double angle = angle_d_image;
+
+	// Define the scale factor (1.0 = no scaling)
+	double scale = 1.0;
+
+	// Get the 2x3 rotation matrix
+	cv::Mat rotation_matrix = cv::getRotationMatrix2D(center, angle, scale);
+
+	// Apply the affine transformation (rotate the image)
+	cv::Mat rotated_image;
+	cv::warpAffine(image, rotated_image, rotation_matrix, cv::Size(width, height));
+
+	// Display the result
+
+	return rotated_image;
+	// cv::waitKey(0);
+	// cv::destroyAllWindows();
+	//return 0;
+}
+double distance2points(int x1, int y1, int x2, int y2) {
+    double dx = x2-x1;
+    double dy = y2-y1;
+    return std::sqrt(dx*dx + dy*dy);
+}
+
+double calculate_image_angle(const string& lien_d_image) {
+    // Charger l'image couleur
+    cv::Mat img_rgb = cv::imread(lien_d_image);
+    if (img_rgb.empty()) {
+        std::cerr << "Erreur : impossible de lire l'image" << std::endl;
+        return -1;
+    }
+
+    // Convertir en niveau de gris
+    cv::Mat img_gray;
+    cv::cvtColor(img_rgb, img_gray, cv::COLOR_BGR2GRAY);
+
+    // Charger le template
+    cv::Mat templateImg = cv::imread("../croix.png", cv::IMREAD_GRAYSCALE);
+    if (templateImg.empty()) {
+        std::cerr << "Erreur : impossible de lire le template" << std::endl;
+        return -1;
+    }
+
+    // Dimensions du template
+    int w = templateImg.cols;
+    int h = templateImg.rows;
+
+    // Matrice résultat pour le matchTemplate
+    cv::Mat result;
+    cv::matchTemplate(img_gray, templateImg, result, cv::TM_CCOEFF_NORMED);
+
+    // Seuil de détection
+    double threshold = 0.65;
+    std::vector<cv::Point> detectedPoints;
+    int x_avant, y_avant = -1;
+    // Trouver toutes les positions dépassant le seuil
+    for (int y = 0; y < result.rows; y++) {
+        for (int x = 0; x < result.cols; x++) {
+            if ((x_avant<0&&x_avant<0)||distance2points(x,y,x_avant,y_avant)>100) {
+                if (result.at<float>(y, x) >= threshold) {
+                    // Dessiner le rectangle sur l'image couleur
+                    x_avant=x;
+                    y_avant=y;
+                    cv::Point pt(x, y);
+                    detectedPoints.push_back(pt);
+
+                    cv::rectangle(
+                        img_rgb,
+                        cv::Point(x, y),
+                        cv::Point(x + w, y + h),
+                        cv::Scalar(0, 0, 255),
+                        2
+                    );
+
+            }
+
+
+            }
+        }
+    }
+    std::vector<cv::Point> position_des_croix;
+
+    if (detectedPoints.size()>=2) {
+
+        double distance_plus_grand = 0;
+        for (int i = 0; i < detectedPoints.size(); i++) {
+            for (int j = 0; j < detectedPoints.size(); j++) {
+                double nouvelle_distance=distance2points(detectedPoints[i].x,detectedPoints[i].y,detectedPoints[j].x,detectedPoints[j].y);
+                if (nouvelle_distance>distance_plus_grand) {
+                    distance_plus_grand=nouvelle_distance;
+                    cv::Point pt1(detectedPoints[i].x, detectedPoints[i].y);
+                    cv::Point pt2(detectedPoints[j].x, detectedPoints[j].y);
+                    position_des_croix.clear();
+                    position_des_croix.push_back(pt1);
+                    position_des_croix.push_back(pt2);
+                };
+            }
+        }
+
+    }else {
+        position_des_croix = detectedPoints;
+    }
+
+    if (position_des_croix.size() == 2) {
+        cv::Point p1 = position_des_croix[0];
+        cv::Point p2 = position_des_croix[1];
+
+        // ---- 1. Draw line between the two templates ----
+        cv::line(img_rgb, p1, p2, cv::Scalar(0, 255, 0), 2);
+
+        // ---- 2. Draw vertical line at the midpoint ----
+        int midX = (p1.x + p2.x) / 2;
+        int midY = (p1.y + p2.y) / 2;
+
+        // vertical line goes from top to bottom
+        cv::line(img_rgb,
+                 cv::Point(midX, 0),
+                 cv::Point(midX, img_rgb.rows),
+                 cv::Scalar(255, 0, 0),
+                 2);
+
+        // ---- 3. Compute angle between the two lines ----
+
+        // vector between the templates
+        double vx = p2.x - p1.x;
+        double vy = p2.y - p1.y;
+
+        // vertical vector
+        double ux = 0.0;
+        double uy = 1.0;
+
+        // dot product
+        double dot = vx * ux + vy * uy;
+
+        // magnitudes
+        double magV = std::sqrt(vx * vx + vy * vy);
+        double magU = std::sqrt(ux * ux + uy * uy);
+
+        // cos(theta)
+        double cosTheta = dot / (magV * magU);
+
+        // clamp numerical errors
+        cosTheta = std::max(-1.0, std::min(1.0, cosTheta));
+
+        // convert to degrees
+        double angleDeg = std::acos(cosTheta) * 180.0 / CV_PI;
+        std::cout << "Nombre de croix = " << position_des_croix.size() << std::endl;
+
+        std::cout << "Angle between lines = " << angleDeg << " degrees" << std::endl;
+    	// // Sauvegarder le résultat
+    	//cv::imwrite("../res8.png", img_rgb);
+
+    	return angleDeg;
+    }
+    std::cout << "Cannot find the angle of the image "<< lien_d_image<<std::endl;
+
+
+    return 0;
+}
+
 
 
 }
