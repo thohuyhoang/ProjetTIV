@@ -121,6 +121,25 @@ namespace imgProc {
 
     }
 
+    void recup_labels(Mat img) {
+        static vector<Mat> labels;
+
+        // Charger le template
+        Mat templateImg = imread("../template_box2.png", cv::IMREAD_GRAYSCALE);
+        if (templateImg.empty()) {
+            std::cerr << "Erreur : impossible de lire le template" << std::endl;
+            exit(-1);
+        }
+
+        // Dimensions du template
+        int w = templateImg.cols;
+        int h = templateImg.rows;
+
+        // Matrice résultat pour le matchTemplate
+        Mat result;
+        matchTemplate(img_gray, templateImg, result, cv::TM_CCOEFF_NORMED);
+    }
+
 
 
 }
