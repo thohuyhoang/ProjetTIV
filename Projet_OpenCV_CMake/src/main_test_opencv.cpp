@@ -23,11 +23,13 @@ int main (void) {
 		exit(EXIT_FAILURE);
 	}
 
-	string bandeauName = "../bordure3.png";
-	Mat bandeau = imread(bandeauName);
-	cout << "Numéro du bandeau fourni : " << scripteurFromBandeau(bandeau) << endl;
+	recup_labels(im);
 
-	extraire_imagettes(im,"../src/test");
+	// string bandeauName = "../bordure3.png";
+	// Mat bandeau = imread(bandeauName);
+	// cout << "Numéro du bandeau fourni : " << scripteurFromBandeau(bandeau) << endl;
+
+	//extraire_imagettes(im,"../src/test");
 
 
 	//termine le programme lorsqu'une touche est frappee

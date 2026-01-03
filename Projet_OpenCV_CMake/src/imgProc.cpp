@@ -122,14 +122,16 @@ namespace imgProc {
     }
 
     void recup_labels(Mat img) {
-        static vector<Mat> labels;
+        static std::vector<Mat> labels;
 
         // Charger le template
-        Mat templateImg = imread("../template_box2.png", cv::IMREAD_GRAYSCALE);
+        Mat templateImg = imread("../Pattern/eclair.png", cv::IMREAD_GRAYSCALE);
         if (templateImg.empty()) {
             std::cerr << "Erreur : impossible de lire le template" << std::endl;
             exit(-1);
         }
+
+        cvtColor(img, img, cv::COLOR_BGR2GRAY);
 
         // Dimensions du template
         int w = templateImg.cols;
@@ -137,7 +139,27 @@ namespace imgProc {
 
         // Matrice résultat pour le matchTemplate
         Mat result;
-        matchTemplate(img_gray, templateImg, result, cv::TM_CCOEFF_NORMED);
+        matchTemplate(img, templateImg, result, cv::TM_CCOEFF_NORMED);
+
+        // Trouver toutes les positions dépassant le seuil
+        for (int y = 0; y < result.rows; y++) {
+            for (int x = 0; x < result.cols; x++) {
+                if (result.at<float>(y, x) >= 0.6) {
+                    //squares.push_back(Vec4i(x, y, x+w, y+h));
+                    rectangle(
+                    img,
+                Point(x, y),
+                Point(x + w, y + h),
+                Scalar(0, 0, 255),
+            2);
+                }
+
+            }
+        }
+
+        //imshow("res", reduction(result,4));
+        imshow("test", reduction(img,4));
+
     }
 
 
