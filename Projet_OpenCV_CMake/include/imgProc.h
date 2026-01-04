@@ -12,6 +12,8 @@ namespace imgProc {
     cv::Mat rotate_image(const string& lien_d_image,double angle_d_image);
     double distance2points(int x1, int y1, int x2, int y2);
     double calculate_image_angle(const string& lien_d_image);
+    void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& coords, const vector<cv::Point>& position_des_croix);
+
 }
 
 

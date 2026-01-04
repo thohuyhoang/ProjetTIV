@@ -18,7 +18,7 @@ namespace recup_imagettes {
 
     };
 
-    void crop(Mat im, vector<CropImg>& cropImgs);
+    void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix);
     void effacer_cadre_rognage(Mat& crop);
     void trier_imagettes(vector<CropImg>& crop_img_vector);
     void effacer_cadre_morphpo(Mat& crop);

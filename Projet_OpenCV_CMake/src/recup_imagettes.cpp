@@ -19,7 +19,7 @@ using namespace imgProc;
 
 namespace recup_imagettes {
 
-    void crop(Mat im, vector<CropImg>& cropImgs) {
+    void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
         //TODO: mettre le threshold en fonction de la taille de l'image
         int EPS_NETTOYAGE = 100; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
@@ -31,7 +31,7 @@ namespace recup_imagettes {
         //TODO: verifier que le template soit bien droit
 
         // Charger le template
-        Mat templateImg = imread("../template_box2.png", cv::IMREAD_GRAYSCALE);
+        Mat templateImg = imread("../template_box3.png", cv::IMREAD_GRAYSCALE);
         if (templateImg.empty()) {
             std::cerr << "Erreur : impossible de lire le template" << std::endl;
             exit(-1);
@@ -47,18 +47,19 @@ namespace recup_imagettes {
 
         vector<Vec4i> squares;
 
+        int y_min = min(position_des_croix[0].y,position_des_croix[1].y);
+        int y_max = max(position_des_croix[0].y,position_des_croix[1].y);
+
+
         // Trouver toutes les positions dépassant le seuil
-        for (int y = 0; y < result.rows; y++) {
+        for (int y = y_min; y < y_max; y++) {
             for (int x = 0; x < result.cols; x++) {
                 if (result.at<float>(y, x) >= THRESHOLD_DETECTION) {
                     squares.push_back(Vec4i(x, y, x+w, y+h));
-                    cv::rectangle(im,Point(x,y),Point(x+w,y+h),(255,0,0),3);               }
+                    //cv::rectangle(im,Point(x,y),Point(x+w,y+h),(255,0,0),3);
+                }
             }
         }
-
-        imshow("ghbyh",reduction(im,4));
-        waitKey(0);
-
 
         vector<vector<Vec4i>> squaresTemp;
         squaresTemp.resize(35);

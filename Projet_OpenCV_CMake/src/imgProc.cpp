@@ -4,7 +4,9 @@
 
 #include "../include/imgProc.h"
 
+#include <map>
 #include <opencv2/imgproc.hpp>
+#include <algorithm>
 
 #include "../include/recup_imagettes.h"
 using namespace recup_imagettes;
@@ -49,10 +51,10 @@ namespace imgProc {
         return linesP;
     }
 
-    void extraire_imagettes(const Mat& img,const string& path) {
+    void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix) {
         //Extrait les imagettes en différentes images
         vector<CropImg> cropped;
-        crop(img,cropped);
+        crop(img,cropped,position_des_croix);
 
         //Efface tous les cadres
         for_each(cropped.begin(),cropped.end(),
@@ -65,6 +67,7 @@ namespace imgProc {
 
         //Sauvegarde les imagette dans un dossier
         for (int i=0;i<cropped.size();i++) {
+            imagettes_coords.push_back(cropped[i].coord);
             string new_path = path + "/imagette_" + to_string(i) + ".png";
             bool success = imwrite(new_path, cropped[i].img);
             if (!success) {
@@ -163,7 +166,7 @@ double distance2points(int x1, int y1, int x2, int y2) {
     return std::sqrt(dx*dx + dy*dy);
 }
 
-double calculate_image_angle(const string& lien_d_image) {
+double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>& position_des_croix) {
     // Charger l'image couleur
     cv::Mat img_rgb = cv::imread(lien_d_image);
     if (img_rgb.empty()) {
@@ -219,7 +222,6 @@ double calculate_image_angle(const string& lien_d_image) {
             }
         }
     }
-    std::vector<cv::Point> position_des_croix;
 
     if (detectedPoints.size()>=2) {
 
@@ -299,44 +301,97 @@ double calculate_image_angle(const string& lien_d_image) {
     return 0;
 }
 
-    void recup_labels(Mat img) {
-        static std::vector<Mat> labels;
+    vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords) {
+        double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
+        int SEUIL_MEME_LIGNE = 100;
 
-        // Charger le template
-        Mat templateImg = imread("../Pattern/eclair.png", cv::IMREAD_GRAYSCALE);
-        if (templateImg.empty()) {
-            std::cerr << "Erreur : impossible de lire le template" << std::endl;
-            exit(-1);
-        }
+        static vector<string> templateNames = {
+            "attention.png",
+            "bombe.png",
+            "bonhomme.png",
+            "bonhomme_couche.png",
+            "cascade.png",
+            "croix.png",
+            "eclair.png",
+            "F.png",
+            "feu.png",
+            "interdit.png",
+            "mort.png",
+            "P.png",
+            "vague.png",
+            "voiture.png"
+        };
+
+        //Vecteur avec les template en Mat
+        static std::vector<Mat> tepmplateImgs = []() {
+            std::vector<Mat> v;
+
+            for (const string& name:templateNames) {
+                // Tout votre bloc de code "statique" va ici
+                Mat img = imread("../Pattern/" + name, cv::IMREAD_GRAYSCALE);
+                if (!img.empty()) {
+                    v.push_back(img);
+                } else {
+                    std::cerr << "Erreur chargement template" << std::endl;
+                }
+            }
+            return v;
+        }();
+
 
         cvtColor(img, img, cv::COLOR_BGR2GRAY);
 
-        // Dimensions du template
-        int w = templateImg.cols;
-        int h = templateImg.rows;
+        //The result of the search. For every line there is a vector that said how many template have been found
+        vector<vector<int>> labels_found(7,vector<int>(templateNames.size()));
 
-        // Matrice résultat pour le matchTemplate
-        Mat result;
-        matchTemplate(img, templateImg, result, cv::TM_CCOEFF_NORMED);
+        int numTemplate = 0;
+        for(const Mat& templateImg:tepmplateImgs) {
 
-        // Trouver toutes les positions dépassant le seuil
-        for (int y = 0; y < result.rows; y++) {
-            for (int x = 0; x < result.cols; x++) {
-                if (result.at<float>(y, x) >= 0.6) {
-                    //squares.push_back(Vec4i(x, y, x+w, y+h));
-                    rectangle(
-                    img,
-                Point(x, y),
-                Point(x + w, y + h),
-                Scalar(0, 0, 255),
-            2);
+            int w = templateImg.cols;
+            int h = templateImg.rows;
+
+            // Matrice résultat pour le matchTemplate
+            Mat result;
+            matchTemplate(img, templateImg, result, cv::TM_CCOEFF_NORMED);
+
+            //Trouve tous les templates
+            vector<int> y_found;
+            // Trouver toutes les positions dépassant le seuil
+            for (int y = 0; y < result.rows; y++) {
+                for (int x = 0; x < result.cols; x++) {
+                    if (result.at<float>(y, x) >= THRESHOLD_DETECTION) {
+                        y_found.push_back(y);
+                    }
                 }
-
             }
+
+            //Pour chaque lignes
+            for (int i=0; i < 7; i++) {
+                for (int y:y_found) {
+                    Vec4i coord_ligne = imagettes_coords[i*5];
+                    // if (templateNames[numTemplate] == "voiture.png") {
+                    //     cv::circle(img,Point(50,y+w/2),10,2,10);
+                    //     cv::circle(img,Point(250,(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 )),10,2,10);
+                    // }
+                    if (abs(y+w/2-(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 )  ) <= SEUIL_MEME_LIGNE) {
+                        labels_found[i][numTemplate]++;
+                    }
+                }
+            }
+
+
+            numTemplate++;
         }
 
-        //imshow("res", reduction(result,4));
-        imshow("test", reduction(img,4));
+        //On regarde pour chaque ligne quel template a été le plus trouvé
+        vector<string> labels(7);
+        for (int i=0; i < 7; i++) {
+            const auto max = std::max_element(labels_found[i].begin(), labels_found[i].end());
+            const int indice = static_cast<int>(std::distance(labels_found[i].begin(), max));
+            labels[i] = templateNames[indice];
+        }
+
+        return labels;
 
     }
 
