@@ -52,9 +52,13 @@ namespace recup_imagettes {
             for (int x = 0; x < result.cols; x++) {
                 if (result.at<float>(y, x) >= THRESHOLD_DETECTION) {
                     squares.push_back(Vec4i(x, y, x+w, y+h));
-                }
+                    cv::rectangle(im,Point(x,y),Point(x+w,y+h),(255,0,0),3);               }
             }
         }
+
+        imshow("ghbyh",reduction(im,4));
+        waitKey(0);
+
 
         vector<vector<Vec4i>> squaresTemp;
         squaresTemp.resize(35);
