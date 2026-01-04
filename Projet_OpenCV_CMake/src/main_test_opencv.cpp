@@ -14,7 +14,7 @@ using namespace recup_imagettes;
 int main (void) {
 
 	//charge et affiche l'image (� MODIFIER) :
-	string imName = "../../baseTest/01204.png";
+	string imName = "../../baseTest/00002.png";
 	Mat im = imread(imName);
 	if(im.data == nullptr){
 		cerr << "Image not found: "<< imName << endl;
@@ -31,7 +31,14 @@ int main (void) {
 
 
 
-	extraire_imagettes(im,"../src/test");
+
+	//calculer l'angle du scan
+	double angleDeg = calculate_image_angle(imName);
+	//l'angle d'une scan non penché c'est 35.2°
+	cv::Mat rotatedImage=rotate_image(imName,angleDeg-35.2);
+
+
+	extraire_imagettes(rotatedImage,"../src/test");
 
 
 	//termine le programme lorsqu'une touche est frappee

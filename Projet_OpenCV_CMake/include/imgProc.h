@@ -9,6 +9,9 @@ namespace imgProc {
     Mat reduction(Mat img,int red);
     vector<Vec4i> lineDetectionHoughPLissed(Mat img,bool plot);
     int scripteurFromBandeau(Mat bandeau);
+    cv::Mat rotate_image(const string& lien_d_image,double angle_d_image);
+    double distance2points(int x1, int y1, int x2, int y2);
+    double calculate_image_angle(const string& lien_d_image);
 }
 
 
