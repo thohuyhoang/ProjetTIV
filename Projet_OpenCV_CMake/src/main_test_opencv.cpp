@@ -42,6 +42,16 @@ int main (void) {
 		cout << label << endl;
 	}
 
+	double angleDeg1 = calculate_image_angle("/home/huyhoang/Documents/INSA/4A/S7/Traitement_image_video/projettiv/baseTest/00002.png");
+	//l'angle d'une scan non penché c'est 35.2°
+	cv::Mat rotatedImage=rotate_image("/home/huyhoang/Documents/INSA/4A/S7/Traitement_image_video/projettiv/baseTest/00002.png",angleDeg1-35.2);
+	cv::imwrite("../test.png", rotatedImage);
+	vector<Point> res = trouver_positions_croix("../test.png");
+
+	for (const Point& p : res) {
+	    std::cout << p << std::endl;
+	}
+
 
 	//termine le programme lorsqu'une touche est frappee
 	//waitKey(0);

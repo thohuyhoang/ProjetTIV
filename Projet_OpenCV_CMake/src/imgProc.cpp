@@ -394,6 +394,86 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
         return labels;
 
     }
+    vector<Point> trouver_positions_croix (const string& lien_d_image) {
+    // Charger l'image couleur
+    cv::Mat img_rgb = cv::imread(lien_d_image);
+    if (img_rgb.empty()) {
+        std::cerr << "Erreur : impossible de lire l'image" << std::endl;
+        return vector<Point>();
+    }
+
+    // Convertir en niveau de gris
+    cv::Mat img_gray;
+    cv::cvtColor(img_rgb, img_gray, cv::COLOR_BGR2GRAY);
+
+    // Charger le template
+    cv::Mat templateImg = cv::imread("../croix.png", cv::IMREAD_GRAYSCALE);
+    if (templateImg.empty()) {
+        std::cerr << "Erreur : impossible de lire le template" << std::endl;
+        return vector<Point>();
+    }
+
+    // Dimensions du template
+    int w = templateImg.cols;
+    int h = templateImg.rows;
+
+    // Matrice résultat pour le matchTemplate
+    cv::Mat result;
+    cv::matchTemplate(img_gray, templateImg, result, cv::TM_CCOEFF_NORMED);
+
+    // Seuil de détection
+    double threshold = 0.65;
+    std::vector<cv::Point> detectedPoints;
+    int x_avant, y_avant = -1;
+    // Trouver toutes les positions dépassant le seuil
+    for (int y = 0; y < result.rows; y++) {
+        for (int x = 0; x < result.cols; x++) {
+            if ((x_avant<0&&x_avant<0)||distance2points(x,y,x_avant,y_avant)>100) {
+                if (result.at<float>(y, x) >= threshold) {
+                    // Dessiner le rectangle sur l'image couleur
+                    x_avant=x;
+                    y_avant=y;
+                    cv::Point pt(x, y);
+                    detectedPoints.push_back(pt);
+
+                    cv::rectangle(
+                        img_rgb,
+                        cv::Point(x, y),
+                        cv::Point(x + w, y + h),
+                        cv::Scalar(0, 0, 255),
+                        2
+                    );
+
+            }
+
+
+            }
+        }
+    }
+    std::vector<cv::Point> position_des_croix;
+
+    if (detectedPoints.size()>=2) {
+
+        double distance_plus_grand = 0;
+        for (int i = 0; i < detectedPoints.size(); i++) {
+            for (int j = 0; j < detectedPoints.size(); j++) {
+                double nouvelle_distance=distance2points(detectedPoints[i].x,detectedPoints[i].y,detectedPoints[j].x,detectedPoints[j].y);
+                if (nouvelle_distance>distance_plus_grand) {
+                    distance_plus_grand=nouvelle_distance;
+                    cv::Point pt1(detectedPoints[i].x, detectedPoints[i].y);
+                    cv::Point pt2(detectedPoints[j].x, detectedPoints[j].y);
+                    position_des_croix.clear();
+                    position_des_croix.push_back(pt1);
+                    position_des_croix.push_back(pt2);
+                };
+            }
+        }
+
+    }else {
+        position_des_croix = detectedPoints;
+    }
+    return position_des_croix;
+}
 
 
 

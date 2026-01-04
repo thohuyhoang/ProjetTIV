@@ -13,7 +13,7 @@ namespace imgProc {
     double distance2points(int x1, int y1, int x2, int y2);
     double calculate_image_angle(const string& lien_d_image);
     void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& coords, const vector<cv::Point>& position_des_croix);
-
+    vector<Point> trouver_positions_croix (const string& lien_d_image);
 }
 
 
