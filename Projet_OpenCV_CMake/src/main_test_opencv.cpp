@@ -38,7 +38,14 @@ int main (void) {
 	vector<Vec4i> imagettes_coords;
 	extraire_imagettes(im,"../src/test",imagettes_coords,position_des_croix);
 
-	for (const string& label:recup_labels(im,imagettes_coords)) {
+	//Trouve les picto
+	vector<string> picto = recup_labels(im,imagettes_coords,false);
+	for (const string& label:picto) {
+		cout << label << endl;
+	}
+	//Trouve les tailles
+	vector<string> tailles = recup_labels(im,imagettes_coords,true);
+	for (const string& label:tailles) {
 		cout << label << endl;
 	}
 

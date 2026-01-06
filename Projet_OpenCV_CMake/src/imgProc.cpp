@@ -301,11 +301,12 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     return 0;
 }
 
-    vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords) {
+    vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords,bool recup_tailles = false) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
         int SEUIL_MEME_LIGNE = 100;
+        int OFFSET_DETCTION_LIGNE = 0;
 
-        static vector<string> templateNames = {
+        static vector<string> template_to_open = {
             "attention.png",
             "bombe.png",
             "bonhomme.png",
@@ -319,18 +320,21 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
             "mort.png",
             "P.png",
             "vague.png",
-            "voiture.png"
+            "voiture.png",
+            "large.png",
+            "medium.png",
+            "small.png"
         };
 
         //Vecteur avec les template en Mat
-        static std::vector<Mat> tepmplateImgs = []() {
-            std::vector<Mat> v;
+        static std::map<string,Mat> templateImgs = []() {
+            std::map<string,Mat> v;
 
-            for (const string& name:templateNames) {
+            for (const string& name:template_to_open) {
                 // Tout votre bloc de code "statique" va ici
                 Mat img = imread("../Pattern/" + name, cv::IMREAD_GRAYSCALE);
                 if (!img.empty()) {
-                    v.push_back(img);
+                    v[name] = img;
                 } else {
                     std::cerr << "Erreur chargement template" << std::endl;
                 }
@@ -339,13 +343,46 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
         }();
 
 
+
+        vector<string> templateNames;
+
+        if (recup_tailles) {
+            OFFSET_DETCTION_LIGNE = 40;
+
+            templateNames = {
+                "large.png",
+                "medium.png",
+                "small.png"
+            };
+        }
+        else {
+            templateNames = {
+                "attention.png",
+                "bombe.png",
+                "bonhomme.png",
+                "bonhomme_couche.png",
+                "cascade.png",
+                "croix.png",
+                "eclair.png",
+                "F.png",
+                "feu.png",
+                "interdit.png",
+                "mort.png",
+                "P.png",
+                "vague.png",
+                "voiture.png"
+            };
+        }
+
         cvtColor(img, img, cv::COLOR_BGR2GRAY);
 
         //The result of the search. For every line there is a vector that said how many template have been found
         vector<vector<int>> labels_found(7,vector<int>(templateNames.size()));
 
         int numTemplate = 0;
-        for(const Mat& templateImg:tepmplateImgs) {
+        for(const string& name:templateNames) {
+
+            const Mat& templateImg = templateImgs[name];
 
             int w = templateImg.cols;
             int h = templateImg.rows;
@@ -373,7 +410,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
                     //     cv::circle(img,Point(50,y+w/2),10,2,10);
                     //     cv::circle(img,Point(250,(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 )),10,2,10);
                     // }
-                    if (abs(y+w/2-(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 )  ) <= SEUIL_MEME_LIGNE) {
+                    if (abs(y+h/2-(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 + OFFSET_DETCTION_LIGNE) ) <= SEUIL_MEME_LIGNE) {
                         labels_found[i][numTemplate]++;
                     }
                 }
