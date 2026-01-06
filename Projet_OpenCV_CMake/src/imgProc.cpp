@@ -7,6 +7,7 @@
 #include <map>
 #include <opencv2/imgproc.hpp>
 #include <algorithm>
+#include <sys/stat.h>
 
 #include "../include/recup_imagettes.h"
 using namespace recup_imagettes;
@@ -475,6 +476,81 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     return position_des_croix;
 }
 
+    vector<int> check_resolution(Mat img) {
+
+        string refPath = "../../baseTest/00002.png";
+
+		//chargement img 00002
+   		Mat refImg = imread(refPath);
+    	if (refImg.empty()){
+        	throw runtime_error("Impossible de charger l'image de référence");
+    	}
+
+    	Size refSize = refImg.size();
+    	Size imgSize = img.size();
+
+    	//cas 1 : les 2 img font la même taille yahoo
+    	if (refSize == imgSize){
+        	return {imgSize.width, imgSize.height};
+    	}
+
+		//cas 2 : les 2 img ne font pas la même taille (chiant)
+		double ratioX = static_cast<double>(imgSize.width) / refSize.width;
+    	double ratioY = static_cast<double>(imgSize.height) / refSize.height;
+
+    	//vérification que le ratio est uniforme
+    	if (abs(ratioX - ratioY) > 1e-6){
+        	throw runtime_error("Les ratios X et Y sont différents (redimensionnement non uniforme)");
+    	}
+
+		vector<string> patternPaths = {
+        	"attention.png",
+            "bombe.png",
+            "bonhomme.png",
+            "bonhomme_couche.png",
+            "cascade.png",
+            "croix.png",
+            "eclair.png",
+            "F.png",
+            "feu.png",
+            "interdit.png",
+            "mort.png",
+            "P.png",
+            "vague.png",
+            "voiture.png",
+			"large.png",
+            "medium.png",
+            "small.png"
+    	};
+
+		double ratio = ratioX;
+		string outputDir = "../Pattern_" + to_string(ratio);
+
+		//création du dossier Pattern_ratio
+        mkdir(outputDir.c_str(), 0777);
+
+    	//redimensionnement de toutes les images de la liste
+    	for (const auto& path : patternPaths){
+        	Mat pattern = imread("../Pattern/" + path);
+        	if (pattern.empty()){
+            	cerr << "Impossible de charger : " << path << endl;
+            	continue;
+        	}
+
+        	Mat resized;
+        	resize(pattern, resized, Size(), ratio, ratio, INTER_LINEAR);
+
+        	string newPath = outputDir + "/" + path;
+
+        	bool success = imwrite(newPath, resized);
+    	    if (!success) {
+    	        std::cerr << "Erreur : Impossible d'écrire dans " << newPath << std::endl;
+    	    }
+    	}
+
+    	return {imgSize.width, imgSize.height};
+
+    }
 
 
 }
