@@ -51,6 +51,10 @@ namespace imgProc {
         return linesP;
     }
 
+    //Recupère les imagettes
+    //En entrée : l'image, le path ou écrir les imagettes rognés, une adress pour y stocker les coordonnées des imagettes (pour la fonction extraire labels)
+    //et un vecteur avec les positions des croix (qui viennent de rotate image)
+    //En sortie : écrit les imagettes rognés avec le numéro de leur position. De 1 à 35, de haut en bas et de gauche a droite.
     void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix) {
         //Extrait les imagettes en différentes images
         vector<CropImg> cropped;
@@ -301,6 +305,9 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     return 0;
 }
 
+    //recupère les picto et les tailles
+    //En entrée l'image, les coordonnées des imagettes (renvoyés par recup_imagettes) et un booleen a true si on veut les tailles et false si on veut les picto
+    //Donne en sortie un vecteur de tailles 7 avec le label trouvé pour chaque lignes
     vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords,bool recup_tailles = false) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
         int SEUIL_MEME_LIGNE = 100;
@@ -390,6 +397,9 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
             // Matrice résultat pour le matchTemplate
             Mat result;
             matchTemplate(img, templateImg, result, cv::TM_CCOEFF_NORMED);
+            imshow("zze",reduction(templateImg,4));
+            imshow("res",reduction(result,4));
+            waitKey(0);
 
             //Trouve tous les templates
             vector<int> y_found;
