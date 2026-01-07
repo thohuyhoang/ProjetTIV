@@ -12,6 +12,8 @@
 #include "../include/recup_imagettes.h"
 using namespace recup_imagettes;
 
+#define Y_REF 100;
+
 namespace imgProc {
 
     Mat reduction(Mat img,int red) {
@@ -57,14 +59,16 @@ namespace imgProc {
     //et un vecteur avec les positions des croix (qui viennent de rotate image)
     //En sortie : écrit les imagettes rognés avec le numéro de leur position. De 1 à 35, de haut en bas et de gauche a droite.
     void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix) {
+
+
         //Extrait les imagettes en différentes images
         vector<CropImg> cropped;
         crop(img,cropped,position_des_croix);
 
         //Efface tous les cadres
         for_each(cropped.begin(),cropped.end(),
-            [](CropImg& crop_img) {
-                effacer_cadre_rognage(crop_img.img);
+            [&img](CropImg& crop_img) {
+                effacer_cadre_rognage(crop_img.img,img.rows);
             });
 
         //Tri les imagettes pour avoir leur position dans l'image (de haut en bas et de gauche à droite)
@@ -307,11 +311,14 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 }
 
     //recupère les picto et les tailles
-    //En entrée l'image, les coordonnées des imagettes (renvoyés par recup_imagettes) et un booleen a true si on veut les tailles et false si on veut les picto
+    //En entrée l'image, les coordonnées des imagettes (renvoyés par recup_imagettes)
+    //et un booleen a true si on veut les tailles et false si on veut les picto
     //Donne en sortie un vecteur de tailles 7 avec le label trouvé pour chaque lignes
     vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords,bool recup_tailles = false) {
+        int y_image = img.rows;
+        int y_ref = Y_REF;
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
-        int SEUIL_MEME_LIGNE = 100;
+        int SEUIL_MEME_LIGNE = (100/y_ref)*y_image;
         int OFFSET_DETCTION_LIGNE = 0;
 
         static vector<string> template_to_open = {
@@ -355,7 +362,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
         vector<string> templateNames;
 
         if (recup_tailles) {
-            OFFSET_DETCTION_LIGNE = 40;
+            OFFSET_DETCTION_LIGNE = (40/y_ref)*y_image;
 
             templateNames = {
                 "large.png",
@@ -398,9 +405,6 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
             // Matrice résultat pour le matchTemplate
             Mat result;
             matchTemplate(img, templateImg, result, cv::TM_CCOEFF_NORMED);
-            imshow("zze",reduction(templateImg,4));
-            imshow("res",reduction(result,4));
-            waitKey(0);
 
             //Trouve tous les templates
             vector<int> y_found;
@@ -436,7 +440,12 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
         for (int i=0; i < 7; i++) {
             const auto max = std::max_element(labels_found[i].begin(), labels_found[i].end());
             const int indice = static_cast<int>(std::distance(labels_found[i].begin(), max));
-            labels[i] = templateNames[indice];
+            if (labels_found[i][indice] == 0) {
+                labels[i] = "R";
+            }else {
+                labels[i] = templateNames[indice];
+
+            }
         }
 
         return labels;

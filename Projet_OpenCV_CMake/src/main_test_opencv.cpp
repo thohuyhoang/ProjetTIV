@@ -18,9 +18,9 @@ int main (void) {
 
 	vector<Point> position_des_croix;
 
-	double angleDeg1 = calculate_image_angle("../../baseTest/00002.png",position_des_croix);
+	double angleDeg1 = calculate_image_angle("../../baseTest/00000.png",position_des_croix);
 	//l'angle d'une scan non penché c'est 35.2°
-	cv::Mat im=rotate_image("../../baseTest/00002.png",angleDeg1-35.2);
+	cv::Mat im=rotate_image("../../baseTest/00000.png",angleDeg1-35.2);
 
 
 	// std::vector<cv::Point> position_des_croix;

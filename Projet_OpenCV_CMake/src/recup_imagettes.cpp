@@ -17,18 +17,20 @@ using namespace cv;
 using namespace std;
 using namespace imgProc;
 
+#define Y_REF 100;
+
 namespace recup_imagettes {
 
     void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
-        //TODO: mettre le threshold en fonction de la taille de l'image
-        int EPS_NETTOYAGE = 100; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
+
+        int y_ref = Y_REF;
+        int y_image = im.rows;
+        int EPS_NETTOYAGE = (100/y_ref)*y_image; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
 
         // Convertir en niveau de gris
         Mat img_gray;
         cvtColor(im, img_gray, cv::COLOR_BGR2GRAY);
-
-        //TODO: verifier que le template soit bien droit
 
         // Charger le template
         Mat templateImg = imread("../template_box3.png", cv::IMREAD_GRAYSCALE);
@@ -119,9 +121,10 @@ namespace recup_imagettes {
         std::cout << squares.size()<< " detectés, " << squaresNettoye.size() << " après nettoyage" << std::endl;
     }
 
-    void effacer_cadre_rognage(Mat& crop) {
-        //TODO : faire en sorte que tous aient la même taille
-        int largeur_cadre = 5;
+    void effacer_cadre_rognage(Mat& crop,int y_image) {
+        int y_ref = Y_REF;
+
+        int largeur_cadre = (5/y_ref)*y_image;
         Rect roi(largeur_cadre, largeur_cadre, crop.cols - largeur_cadre*2,crop.rows - largeur_cadre*2);
         crop = crop(roi);
     }
@@ -129,7 +132,6 @@ namespace recup_imagettes {
     void trier_imagettes(vector<CropImg>& crop_img_vector){
         int gamma = 20;
 
-        //TODO: comprendre pourquoi il y a une erreur (qui n'empeche pas le fonctionnement)
         std::sort(crop_img_vector.begin(), crop_img_vector.end(),
         [gamma](const CropImg& a,const CropImg& b) {
             int diffY = a.coord[1] - b.coord[1];
