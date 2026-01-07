@@ -26,7 +26,8 @@ namespace recup_imagettes {
 
         int y_ref = Y_REF;
         int y_image = im.rows;
-        int EPS_NETTOYAGE = (100/y_ref)*y_image; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
+        //int EPS_NETTOYAGE = (100/y_ref)*y_image; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
+        int EPS_NETTOYAGE = 100;
 
         // Convertir en niveau de gris
         Mat img_gray;
@@ -124,7 +125,8 @@ namespace recup_imagettes {
     void effacer_cadre_rognage(Mat& crop,int y_image) {
         int y_ref = Y_REF;
 
-        int largeur_cadre = (5/y_ref)*y_image;
+        //int largeur_cadre = (5/y_ref)*y_image;
+        int largeur_cadre = 5;
         Rect roi(largeur_cadre, largeur_cadre, crop.cols - largeur_cadre*2,crop.rows - largeur_cadre*2);
         crop = crop(roi);
     }

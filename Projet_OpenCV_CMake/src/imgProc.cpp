@@ -316,9 +316,10 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     //Donne en sortie un vecteur de tailles 7 avec le label trouvé pour chaque lignes
     vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords,bool recup_tailles = false) {
         int y_image = img.rows;
-        int y_ref = Y_REF;
+        //int y_ref = Y_REF;
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
-        int SEUIL_MEME_LIGNE = (100/y_ref)*y_image;
+        //int SEUIL_MEME_LIGNE = (100/y_ref)*y_image;
+        int SEUIL_MEME_LIGNE = 100;
         int OFFSET_DETCTION_LIGNE = 0;
 
         static vector<string> template_to_open = {
@@ -362,7 +363,8 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
         vector<string> templateNames;
 
         if (recup_tailles) {
-            OFFSET_DETCTION_LIGNE = (40/y_ref)*y_image;
+            //OFFSET_DETCTION_LIGNE = (40/y_ref)*y_image;
+            OFFSET_DETCTION_LIGNE = 40;
 
             templateNames = {
                 "large.png",
