@@ -34,17 +34,14 @@ int main (void) {
 
 	for (const auto& entry : scan)
 	{
-		if (entry!="01316.png") { //image 01316.png n'a pas de croix en haut à droite
-			double angleDeg = calculate_image_angle("../../baseTest/"+entry, position_des_croix);
-			//l'angle d'une scan non penché c'est 35.2°
-			im=rotate_image("../../baseTest/"+entry,angleDeg-35.2);
 
-			cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
-		}
-		else {
-			im = cv::imread("../../baseTest/"+entry);
-			cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
-		}
+		double angleDeg = calculate_image_angle("../../baseTest/"+entry, position_des_croix);
+		//l'angle d'une scan non penché c'est 35.2°
+		im=rotate_image("../../baseTest/"+entry,angleDeg-35.2);
+		//imshow("image",im);
+		//waitKey(0);
+		cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
+
 
 
 		cv::Mat bandeau = im(cv::Rect(1410, 585, 860, 80));
@@ -54,7 +51,20 @@ int main (void) {
 		cout << position_des_croix << endl;
 
 		vector<Vec4i> imagettes_coords;
-		extraire_imagettes(im,"../src/test",imagettes_coords,position_des_croix);
+
+		try {
+
+			extraire_imagettes(im,"../src/test",imagettes_coords,position_des_croix);
+		}
+		catch (const invalid_argument& e) {
+			// Code that executes when an exception of type
+			// networkIOException is thrown in the try block
+			// ...
+			// Log error message in the exception object
+			cout<<"ça marche pas" << endl;
+			//cerr << e.what();
+		}
+
 		/*
 		//Trouve les picto
 		vector<string> picto = recup_labels(im,imagettes_coords,false);
