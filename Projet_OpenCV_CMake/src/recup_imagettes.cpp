@@ -17,7 +17,7 @@ using namespace cv;
 using namespace std;
 using namespace imgProc;
 
-#define Y_REF 100;
+#define Y_REF 3508 ;
 
 namespace recup_imagettes {
 

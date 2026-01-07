@@ -12,7 +12,7 @@
 #include "../include/recup_imagettes.h"
 using namespace recup_imagettes;
 
-#define Y_REF 100;
+#define Y_REF 3508 ;
 
 namespace imgProc {
 
