@@ -20,7 +20,9 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	for (const auto& entry : fs::directory_iterator("../../baseTest")) {
+	std::string dossierentree = "../src/test2";
+
+	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
 			scan.push_back(entry.path().filename().string());
 		}
@@ -35,12 +37,12 @@ int main (void) {
 	for (const auto& entry : scan)
 	{
 		cout << entry << endl;
-		double angleDeg = calculate_image_angle("../../baseTest/"+entry, position_des_croix);
+		double angleDeg = calculate_image_angle(dossierentree + "/" + entry, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
-		im=rotate_image("../../baseTest/"+entry,angleDeg-35.2);
+		im=rotate_image(dossierentree + "/" + entry,angleDeg-35.2);
 		//imshow("image",im);
 		//waitKey(0);
-		cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
+		//cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
 
 
 
@@ -55,49 +57,50 @@ int main (void) {
 		try {
 
 			extraire_imagettes(im,"../src/test",imagettes_coords,position_des_croix);
+
+			//Trouve les picto
+			vector<string> picto = recup_labels(im,imagettes_coords,false);
+			for (const string& label:picto) {
+				cout << label << endl;
+			}
+
+			//Trouve les tailles
+			vector<string> tailles = recup_labels(im,imagettes_coords,true);
+			for (const string& label:tailles) {
+				cout << label << endl;
+			}
+
+			for (int i = 0; i < 35; i++)
+			{
+				int ligne = i/5;
+				int colonne = i%5;
+				string new_path = "../src/test/imagette_" + to_string(i) + ".txt";
+
+				ofstream myfile;
+				myfile.open("../src/test/imagette_" + to_string(i) + ".txt");
+				myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie" << endl;
+				myfile << "label " << picto[ligne] << endl;
+				myfile << "form " << scripteur << endl;
+				myfile << "scripter " << scripteur/100 << endl;
+				myfile << "page " << scripteur%100 << endl;
+				myfile << "row " << ligne << endl;
+				myfile << "column  " << colonne << endl;
+				if (tailles[ligne] !="R")
+				{
+					myfile << "size " << tailles[ligne]<< endl;
+				}
+				myfile.close();
+
+			}
 		}
 		catch (const invalid_argument& e) {
 			// Code that executes when an exception of type
 			// networkIOException is thrown in the try block
 			// ...
 			// Log error message in the exception object
-			cout<<"InvalidArgument" << endl;
+			imwrite("../src/imagesrates/" + entry, im);
+			cout<<"Erreur de traitement sur l'image" << endl;
 			//cerr << e.what();
-		}
-
-
-		//Trouve les picto
-		vector<string> picto = recup_labels(im,imagettes_coords,false);
-		for (const string& label:picto) {
-			cout << label << endl;
-		}
-
-		//Trouve les tailles
-		vector<string> tailles = recup_labels(im,imagettes_coords,true);
-		for (const string& label:tailles) {
-			cout << label << endl;
-		}
-
-		for (int i = 0; i < 35; i++)
-		{
-			int ligne = i/5;
-			int colonne = i%5;
-			string new_path = "../src/test/imagette_" + to_string(i) + ".txt";
-
-			ofstream myfile;
-			myfile.open("../src/test/imagette_" + to_string(i) + ".txt");
-			myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie" << endl;
-			myfile << "label " << picto[ligne] << endl;
-			myfile << "form " << scripteur << endl;
-			myfile << "scripter " << scripteur/100 << endl;
-			myfile << "page " << scripteur%100 << endl;
-			myfile << "row " << ligne << endl;
-			myfile << "column  " << colonne << endl;
-			if (tailles[ligne] !="R")
-			{
-				myfile << "size " << tailles[ligne]<< endl;
-			}
-			myfile.close();
 		}
 	}
 
