@@ -101,7 +101,7 @@ namespace recup_imagettes {
             }
         }
 
-        //Prend le carré médiant pour essayer de ne pas prendre un carré mal pris
+        //Prend le carré médian pour essayer de ne pas prendre un carré mal pris
         for (vector<Vec4i> labels : squaresTemp) {
             std::sort(labels.begin(), labels.end(),
                 [](Vec4i sq1, Vec4i sq2) {

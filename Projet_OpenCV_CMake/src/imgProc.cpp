@@ -323,23 +323,23 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
         int OFFSET_DETCTION_LIGNE = 0;
 
         static vector<string> template_to_open = {
-            "attention.png",
-            "bombe.png",
-            "bonhomme.png",
-            "bonhomme_couche.png",
-            "cascade.png",
-            "croix.png",
-            "eclair.png",
-            "F.png",
-            "feu.png",
-            "interdit.png",
-            "mort.png",
-            "P.png",
-            "vague.png",
-            "voiture.png",
-            "large.png",
-            "medium.png",
-            "small.png"
+            "attention",
+            "bombe",
+            "bonhomme",
+            "bonhomme_couche",
+            "cascade",
+            "croix",
+            "eclair",
+            "F",
+            "feu",
+            "interdit",
+            "mort",
+            "P",
+            "vague",
+            "voiture",
+            "large",
+            "medium",
+            "small"
         };
 
         //Vecteur avec les template en Mat
@@ -348,7 +348,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
             for (const string& name:template_to_open) {
                 // Tout votre bloc de code "statique" va ici
-                Mat img = imread("../Pattern/" + name, cv::IMREAD_GRAYSCALE);
+                Mat img = imread("../Pattern/" + name + ".png", cv::IMREAD_GRAYSCALE);
                 if (!img.empty()) {
                     v[name] = img;
                 } else {
@@ -367,27 +367,27 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
             OFFSET_DETCTION_LIGNE = 40;
 
             templateNames = {
-                "large.png",
-                "medium.png",
-                "small.png"
+                "large",
+                "medium",
+                "small"
             };
         }
         else {
             templateNames = {
-                "attention.png",
-                "bombe.png",
-                "bonhomme.png",
-                "bonhomme_couche.png",
-                "cascade.png",
-                "croix.png",
-                "eclair.png",
-                "F.png",
-                "feu.png",
-                "interdit.png",
-                "mort.png",
-                "P.png",
-                "vague.png",
-                "voiture.png"
+                "attention",
+                "bombe",
+                "bonhomme",
+                "bonhomme_couche",
+                "cascade",
+                "croix",
+                "eclair",
+                "F",
+                "feu",
+                "interdit",
+                "mort",
+                "P",
+                "vague",
+                "voiture"
             };
         }
 

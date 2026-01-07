@@ -34,7 +34,7 @@ int main (void) {
 
 	for (const auto& entry : scan)
 	{
-
+		cout << entry << endl;
 		double angleDeg = calculate_image_angle("../../baseTest/"+entry, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
 		im=rotate_image("../../baseTest/"+entry,angleDeg-35.2);
@@ -47,8 +47,8 @@ int main (void) {
 		cv::Mat bandeau = im(cv::Rect(1410, 585, 860, 80));
 		int scripteur = scripteurFromBandeau(bandeau);
 		scripteurListe.push_back(scripteur);
-		cout << "scripteur : " << scripteur << endl;
-		cout << position_des_croix << endl;
+
+
 
 		vector<Vec4i> imagettes_coords;
 
@@ -61,21 +61,44 @@ int main (void) {
 			// networkIOException is thrown in the try block
 			// ...
 			// Log error message in the exception object
-			cout<<"ça marche pas" << endl;
+			cout<<"InvalidArgument" << endl;
 			//cerr << e.what();
 		}
 
-		/*
+
 		//Trouve les picto
 		vector<string> picto = recup_labels(im,imagettes_coords,false);
 		for (const string& label:picto) {
 			cout << label << endl;
 		}
+
 		//Trouve les tailles
 		vector<string> tailles = recup_labels(im,imagettes_coords,true);
 		for (const string& label:tailles) {
 			cout << label << endl;
-		}*/
+		}
+
+		for (int i = 0; i < 35; i++)
+		{
+			int ligne = i/5;
+			int colonne = i%5;
+			string new_path = "../src/test/imagette_" + to_string(i) + ".txt";
+
+			ofstream myfile;
+			myfile.open("../src/test/imagette_" + to_string(i) + ".txt");
+			myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie" << endl;
+			myfile << "label " << picto[ligne] << endl;
+			myfile << "form " << scripteur << endl;
+			myfile << "scripter " << scripteur/100 << endl;
+			myfile << "page " << scripteur%100 << endl;
+			myfile << "row " << ligne << endl;
+			myfile << "column  " << colonne << endl;
+			if (tailles[ligne] !="R")
+			{
+				myfile << "size " << tailles[ligne]<< endl;
+			}
+			myfile.close();
+		}
 	}
 
 
