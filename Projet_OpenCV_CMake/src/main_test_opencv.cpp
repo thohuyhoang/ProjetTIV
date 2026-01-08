@@ -7,7 +7,6 @@ using namespace cv;
 
 #include "imgProc.cpp"
 using namespace imgProc;
-
 #include "recup_imagettes.cpp"
 using namespace recup_imagettes;
 #include <iostream>
@@ -22,7 +21,7 @@ int main (void) {
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
 	std::string dossierentree = "../src/test2";
-	string dossier_sortie = "../src/res";
+	string dossier_sortie = "../src/test";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
@@ -53,10 +52,10 @@ int main (void) {
 
 
 		vector<Vec4i> imagettes_coords;
-
+		vector<Mat> imagettes;
 		try {
 
-			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix);
+			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix,imagettes);
 
 			//Trouve les picto
 			vector<string> picto = recup_labels(im,imagettes_coords,false);
@@ -74,10 +73,10 @@ int main (void) {
 			{
 				int ligne = i/5;
 				int colonne = i%5;
-				string new_path = dossier_sortie  + "/" + entry  + "_imagette_" + to_string(i) + ".txt";
-
+				string new_path = dossier_sortie  + "/" + picto[ligne] + "_" + to_string(scripteur/100) + "_" +
+					to_string(scripteur%100) + "_" + to_string(ligne) + "_" + to_string(colonne);
 				ofstream myfile;
-				myfile.open(new_path);
+				myfile.open(new_path + ".txt");
 				myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie" << endl;
 				myfile << "label " << picto[ligne] << endl;
 				myfile << "form " << scripteur << endl;
@@ -90,6 +89,10 @@ int main (void) {
 					myfile << "size " << tailles[ligne]<< endl;
 				}
 				myfile.close();
+				bool success = imwrite(new_path + ".png", imagettes[i]);
+				if (!success) {
+					std::cerr << "Erreur : Impossible d'écrire dans " << new_path << std::endl;
+				}
 
 			}
 		}
@@ -104,7 +107,7 @@ int main (void) {
 			}
 
 			imwrite("../src/imagesrates/" + entry, img_rgb);
-			cout<<"Erreur de traitement sur l'image " << e.what() << endl;
+			cout<<"Erreur de traitement sur l'image" << endl;
 			//cerr << e.what();
 		}
 	}
