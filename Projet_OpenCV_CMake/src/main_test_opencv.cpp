@@ -7,6 +7,7 @@ using namespace cv;
 
 #include "imgProc.cpp"
 using namespace imgProc;
+
 #include "recup_imagettes.cpp"
 using namespace recup_imagettes;
 #include <iostream>
@@ -20,8 +21,8 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "/home/isidore/Documents/INFO4/S7/TIV/Projet/NicIcon/all-scans";
-	string dossier_sortie = "../src/test";
+	std::string dossierentree = "../src/test2";
+	string dossier_sortie = "../src/res";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
@@ -103,7 +104,7 @@ int main (void) {
 			}
 
 			imwrite("../src/imagesrates/" + entry, img_rgb);
-			cout<<"Erreur de traitement sur l'image" << endl;
+			cout<<"Erreur de traitement sur l'image " << e.what() << endl;
 			//cerr << e.what();
 		}
 	}

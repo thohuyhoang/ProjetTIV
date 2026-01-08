@@ -21,7 +21,7 @@ using namespace imgProc;
 
 namespace recup_imagettes {
 
-    void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix) {
+    void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix,bool test=false) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
 
         int y_ref = Y_REF;
@@ -53,15 +53,19 @@ namespace recup_imagettes {
         int y_min = min(position_des_croix[0].y,position_des_croix[1].y);
         int y_max = max(position_des_croix[0].y,position_des_croix[1].y);
 
-
         // Trouver toutes les positions dépassant le seuil
         for (int y = y_min; y < y_max; y++) {
             for (int x = 0; x < result.cols; x++) {
                 if (result.at<float>(y, x) >= THRESHOLD_DETECTION) {
                     squares.push_back(Vec4i(x, y, x+w, y+h));
-                    //cv::rectangle(im,Point(x,y),Point(x+w,y+h),(255,0,0),3);
+                    if (test){cv::rectangle(im,Point(x,y),Point(x+w,y+h),(255,0,0),5);}
                 }
             }
+        }
+
+        if (test) {
+            imshow("Crop Image",reduction(im,4));
+            waitKey(0);
         }
 
         vector<vector<Vec4i>> squaresTemp;
