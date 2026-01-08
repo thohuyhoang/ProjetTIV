@@ -536,6 +536,26 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
     vector<int> check_resolution(Mat img) {
 
+
+
+        static Mat refImg;
+        static Size refSize;
+        static bool initialized = false;
+
+        //solution pour ne pas charger l'image de référence à chaque lancement
+        if (!initialized) {
+            string const refPath = "../../baseTest/00002.png";
+            refImg = imread(refPath);
+
+            if (refImg.empty()) {
+                throw runtime_error("Impossible de charger l'image de référence");
+            }
+
+            refSize = refImg.size();
+            initialized = true;
+        }
+
+        /*
         string refPath = "../../baseTest/00002.png";
 
 		//chargement img 00002
@@ -545,6 +565,8 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     	}
 
     	Size refSize = refImg.size();
+        */
+
     	Size imgSize = img.size();
 
     	//cas 1 : les 2 img font la même taille yahoo
