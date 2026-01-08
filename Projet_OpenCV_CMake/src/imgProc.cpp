@@ -63,7 +63,7 @@ namespace imgProc {
 
         //Extrait les imagettes en différentes images
         vector<CropImg> cropped;
-        crop(img,cropped,position_des_croix);
+        crop(img,cropped,position_des_croix,true);
 
         //Efface tous les cadres
         for_each(cropped.begin(),cropped.end(),
@@ -94,14 +94,33 @@ namespace imgProc {
     int scripteurFromBandeau(Mat bandeau)
     {
         //Je convertis l'image en noir et blanc puis applique un seuil pour une analyse plus simple
+
         Mat img_gray;
         cvtColor(bandeau,img_gray ,COLOR_BGR2GRAY);
 
         Mat thresh;
-        threshold(img_gray, thresh, 130, 255, THRESH_BINARY);
+        threshold(img_gray, thresh, 165, 255, THRESH_BINARY);
+        imshow("bandeau", thresh);
+        int KERNEL_SIZE = 5;
+        int KERNEL_NETTOYAGE_SIZE = 2;
 
+        Mat element = getStructuringElement(
+            MORPH_RECT,
+            Size(KERNEL_SIZE,
+                 KERNEL_SIZE),
+            Point(-1,
+                  -1));
 
+        //Ouverture pour des carrés noirs trop blancs
+        morphologyEx(thresh, thresh,
+                     MORPH_OPEN, element,
+                     Point(-1, -1), 1);
+        //Fermeture pour faire au plus disparaitre les croix
+        morphologyEx(thresh, thresh,
+                     MORPH_CLOSE, element,
+                     Point(-1, -1), 1);
 
+        imshow("bandeau", thresh);
 
         const int longueur = bandeau.size[0];
         const int largeur = bandeau.size[1];

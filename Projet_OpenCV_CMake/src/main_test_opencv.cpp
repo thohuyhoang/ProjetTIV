@@ -20,7 +20,7 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test2";
+	std::string dossierentree = "../../baseTest";
 	string dossier_sortie = "../src/test";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
@@ -45,8 +45,11 @@ int main (void) {
 		//waitKey(0);
 		//cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
 
-		cv::Mat bandeau = im(cv::Rect(1410, 585, 860, 80));
+
+
+		cv::Mat bandeau = im(cv::Rect(position_des_croix[0].x-700, position_des_croix[0].y+160, 820, 80));
 		int scripteur = scripteurFromBandeau(bandeau);
+		cout << "bandeau : " << scripteur << endl;
 		scripteurListe.push_back(scripteur);
 
 
@@ -107,7 +110,7 @@ int main (void) {
 			}
 
 			imwrite("../src/imagesrates/" + entry, img_rgb);
-			cout<<"Erreur de traitement sur l'image" << endl;
+			cout<<"Erreur de traitement sur l'image. " << e.what() << endl;
 			//cerr << e.what();
 		}
 	}
