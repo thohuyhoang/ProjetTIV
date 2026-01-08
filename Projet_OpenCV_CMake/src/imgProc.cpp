@@ -77,7 +77,7 @@ namespace imgProc {
         //Sauvegarde les imagette dans un dossier
         for (int i=0;i<cropped.size();i++) {
             imagettes_coords.push_back(cropped[i].coord);
-            string new_path = path + "/imagette_" + to_string(i) + ".png";
+            string new_path = path + "_imagette_" + to_string(i) + ".png";
             bool success = imwrite(new_path, cropped[i].img);
             if (!success) {
                 std::cerr << "Erreur : Impossible d'écrire dans " << new_path << std::endl;
@@ -296,9 +296,9 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
         // convert to degrees
         double angleDeg = std::acos(cosTheta) * 180.0 / CV_PI;
-        std::cout << "Nombre de croix = " << position_des_croix.size() << std::endl;
+        //std::cout << "Nombre de croix = " << position_des_croix.size() << std::endl;
 
-        std::cout << "Angle between lines = " << angleDeg << " degrees" << std::endl;
+        //std::cout << "Angle between lines = " << angleDeg << " degrees" << std::endl;
     	// // Sauvegarder le résultat
     	//cv::imwrite("../res8.png", img_rgb);
 

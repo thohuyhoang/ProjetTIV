@@ -1,0 +1,8 @@
+Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie
+label bombe
+form 218
+scripter 2
+page 18
+row 4
+column  4
+size medium

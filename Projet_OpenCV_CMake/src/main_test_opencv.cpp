@@ -20,7 +20,8 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test2";
+	std::string dossierentree = "/home/isidore/Documents/INFO4/S7/TIV/Projet/NicIcon/all-scans";
+	string dossier_sortie = "../src/test";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
@@ -44,8 +45,6 @@ int main (void) {
 		//waitKey(0);
 		//cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
 
-
-
 		cv::Mat bandeau = im(cv::Rect(1410, 585, 860, 80));
 		int scripteur = scripteurFromBandeau(bandeau);
 		scripteurListe.push_back(scripteur);
@@ -56,28 +55,28 @@ int main (void) {
 
 		try {
 
-			extraire_imagettes(im,"../src/test",imagettes_coords,position_des_croix);
+			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix);
 
 			//Trouve les picto
 			vector<string> picto = recup_labels(im,imagettes_coords,false);
-			for (const string& label:picto) {
-				cout << label << endl;
-			}
+			// for (const string& label:picto) {
+			// 	cout << label << endl;
+			// }
 
 			//Trouve les tailles
 			vector<string> tailles = recup_labels(im,imagettes_coords,true);
-			for (const string& label:tailles) {
-				cout << label << endl;
-			}
+			// for (const string& label:tailles) {
+			// 	cout << label << endl;
+			// }
 
 			for (int i = 0; i < 35; i++)
 			{
 				int ligne = i/5;
 				int colonne = i%5;
-				string new_path = "../src/test/imagette_" + to_string(i) + ".txt";
+				string new_path = dossier_sortie  + "/" + entry  + "_imagette_" + to_string(i) + ".txt";
 
 				ofstream myfile;
-				myfile.open("../src/test/imagette_" + to_string(i) + ".txt");
+				myfile.open(new_path);
 				myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie" << endl;
 				myfile << "label " << picto[ligne] << endl;
 				myfile << "form " << scripteur << endl;
@@ -98,7 +97,12 @@ int main (void) {
 			// networkIOException is thrown in the try block
 			// ...
 			// Log error message in the exception object
-			imwrite("../src/imagesrates/" + entry, im);
+			cv::Mat img_rgb = cv::imread(dossierentree + "/" + entry);
+			if (img_rgb.empty()) {
+				std::cerr << "Erreur : impossible de lire l'image" << std::endl;
+			}
+
+			imwrite("../src/imagesrates/" + entry, img_rgb);
 			cout<<"Erreur de traitement sur l'image" << endl;
 			//cerr << e.what();
 		}

@@ -119,7 +119,7 @@ namespace recup_imagettes {
             cropImgs.push_back(CropImg{im(roi),sq});
         }
 
-        std::cout << squares.size()<< " detectés, " << squaresNettoye.size() << " après nettoyage" << std::endl;
+        //std::cout << squares.size()<< " detectés, " << squaresNettoye.size() << " après nettoyage" << std::endl;
     }
 
     void effacer_cadre_rognage(Mat& crop,int y_image) {

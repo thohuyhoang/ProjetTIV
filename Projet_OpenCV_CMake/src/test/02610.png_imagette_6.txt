@@ -1,0 +1,8 @@
+Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie
+label croix
+form 2610
+scripter 26
+page 10
+row 1
+column  1
+size small
