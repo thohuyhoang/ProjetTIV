@@ -20,8 +20,8 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test2";
-	string dossier_sortie = "../src/test";
+	std::string dossierentree = "../src/test3";
+	string dossier_sortie = "../src/res";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
@@ -35,8 +35,11 @@ int main (void) {
 
 	vector<int> scripteurListe; // Liste de tous les scripteurs
 
+	double ancien_ratio = 0;
+
 	for (const auto& entry : scan)
 	{
+
 		cout << entry << endl;
 		double angleDeg = calculate_image_angle(dossierentree + "/" + entry, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
@@ -45,26 +48,27 @@ int main (void) {
 		//waitKey(0);
 		//cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
 
-		cv::Mat bandeau = im(cv::Rect(1410, 585, 860, 80));
-		int scripteur = scripteurFromBandeau(bandeau);
+		double ratio = check_resolution(im,ancien_ratio);
+		ancien_ratio = ratio;
+
+		cv::Mat bandeau = im(cv::Rect(1410*ratio, 585*ratio, 860*ratio, 80*ratio));
+		int scripteur = scripteurFromBandeau(bandeau,ratio);
 		scripteurListe.push_back(scripteur);
-
-
 
 		vector<Vec4i> imagettes_coords;
 		vector<Mat> imagettes;
 		try {
 
-			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix,imagettes);
+			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix,imagettes,ratio);
 
 			//Trouve les picto
-			vector<string> picto = recup_labels(im,imagettes_coords,false);
+			vector<string> picto = recup_labels(im,imagettes_coords,ratio,false);
 			// for (const string& label:picto) {
 			// 	cout << label << endl;
 			// }
 
 			//Trouve les tailles
-			vector<string> tailles = recup_labels(im,imagettes_coords,true);
+			vector<string> tailles = recup_labels(im,imagettes_coords,ratio,true);
 			// for (const string& label:tailles) {
 			// 	cout << label << endl;
 			// }
@@ -107,7 +111,7 @@ int main (void) {
 			}
 
 			imwrite("../src/imagesrates/" + entry, img_rgb);
-			cout<<"Erreur de traitement sur l'image" << endl;
+			cout<<"Erreur de traitement sur l'image" << e.what() << endl;
 			//cerr << e.what();
 		}
 	}

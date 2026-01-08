@@ -12,8 +12,6 @@
 #include "../include/recup_imagettes.h"
 using namespace recup_imagettes;
 
-#define Y_REF 3508 ;
-
 namespace imgProc {
 
     Mat reduction(Mat img,int red) {
@@ -58,21 +56,20 @@ namespace imgProc {
     //En entrée : l'image, le path ou écrir les imagettes rognés, une adress pour y stocker les coordonnées des imagettes (pour la fonction extraire labels)
     //et un vecteur avec les positions des croix (qui viennent de rotate image)
     //En sortie : écrit les imagettes rognés avec le numéro de leur position. De 1 à 35, de haut en bas et de gauche a droite.
-    void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix, vector<Mat>& images) {
-
+    void extraire_imagettes(Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix, vector<Mat>& images,double ratio) {
 
         //Extrait les imagettes en différentes images
         vector<CropImg> cropped;
-        crop(img,cropped,position_des_croix);
+        crop(img,cropped,position_des_croix,ratio,false);
 
         //Efface tous les cadres
         for_each(cropped.begin(),cropped.end(),
-            [&img](CropImg& crop_img) {
-                effacer_cadre_rognage(crop_img.img,img.rows);
+            [&ratio](CropImg& crop_img) {
+                effacer_cadre_rognage(crop_img.img,ratio);
             });
 
         //Tri les imagettes pour avoir leur position dans l'image (de haut en bas et de gauche à droite)
-        trier_imagettes(cropped);
+        trier_imagettes(cropped,ratio);
 
 
         //Sauvegarde les imagette dans un dossier
@@ -91,7 +88,7 @@ namespace imgProc {
 
     }
 
-    int scripteurFromBandeau(Mat bandeau)
+    int scripteurFromBandeau(Mat bandeau,double ratio)
     {
         //Je convertis l'image en noir et blanc puis applique un seuil pour une analyse plus simple
         Mat img_gray;
@@ -115,7 +112,7 @@ namespace imgProc {
         {
 
             bool test = false;
-            for (int j = -5; j < 6; j++) //Je teste les 10 pixels aux alentours, si l'un est blanc, alors c'est une case
+            for (int j = -5*ratio; j < 6*ratio; j++) //Je teste les 10 pixels aux alentours, si l'un est blanc, alors c'est une case
             {
                 Scalar intensity = thresh.at<uchar>(Point(floor(taille_case*i+taille_case/2+j), longueur/2));
 
@@ -320,12 +317,12 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     //En entrée l'image, les coordonnées des imagettes (renvoyés par recup_imagettes)
     //et un booleen a true si on veut les tailles et false si on veut les picto
     //Donne en sortie un vecteur de tailles 7 avec le label trouvé pour chaque lignes
-    vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords,bool recup_tailles = false) {
+    vector<string> recup_labels(Mat img,vector<Vec4i> imagettes_coords,double ratio,bool recup_tailles = false) {
         int y_image = img.rows;
         //int y_ref = Y_REF;
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
         //int SEUIL_MEME_LIGNE = (100/y_ref)*y_image;
-        int SEUIL_MEME_LIGNE = 100;
+        int SEUIL_MEME_LIGNE = 100*ratio;
         int OFFSET_DETCTION_LIGNE = 0;
 
         static vector<string> template_to_open = {
@@ -370,7 +367,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
         if (recup_tailles) {
             //OFFSET_DETCTION_LIGNE = (40/y_ref)*y_image;
-            OFFSET_DETCTION_LIGNE = 40;
+            OFFSET_DETCTION_LIGNE = 40*ratio;
 
             templateNames = {
                 "large",
@@ -540,7 +537,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     return position_des_croix;
 }
 
-    vector<int> check_resolution(Mat img) {
+    double check_resolution(Mat img,double ancien_ratio) {
 
         string refPath = "../../baseTest/00002.png";
 
@@ -553,19 +550,20 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     	Size refSize = refImg.size();
     	Size imgSize = img.size();
 
-    	//cas 1 : les 2 img font la même taille yahoo
-    	if (refSize == imgSize){
-        	return {imgSize.width, imgSize.height};
-    	}
-
-		//cas 2 : les 2 img ne font pas la même taille (chiant)
 		double ratioX = static_cast<double>(imgSize.width) / refSize.width;
     	double ratioY = static_cast<double>(imgSize.height) / refSize.height;
 
     	//vérification que le ratio est uniforme
-    	if (abs(ratioX - ratioY) > 1e-6){
+    	if (abs(ratioX - ratioY) > 1e-3){
         	throw runtime_error("Les ratios X et Y sont différents (redimensionnement non uniforme)");
     	}
+
+        double ratio = ratioX;
+
+        //c'est le même ratio que la dernière image
+        if (ratio == ancien_ratio){
+            return ratio;
+        }
 
 		vector<string> patternPaths = {
         	"attention.png",
@@ -584,18 +582,18 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
             "voiture.png",
 			"large.png",
             "medium.png",
-            "small.png"
+            "small.png",
+    	    "template_box3.png"
     	};
 
-		double ratio = ratioX;
-		string outputDir = "../Pattern_" + to_string(ratio);
+		string outputDir = "../Pattern";
 
 		//création du dossier Pattern_ratio
         mkdir(outputDir.c_str(), 0777);
 
     	//redimensionnement de toutes les images de la liste
     	for (const auto& path : patternPaths){
-        	Mat pattern = imread("../Pattern/" + path);
+        	Mat pattern = imread("../Pattern_originaux/" + path);
         	if (pattern.empty()){
             	cerr << "Impossible de charger : " << path << endl;
             	continue;
@@ -612,7 +610,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     	    }
     	}
 
-    	return {imgSize.width, imgSize.height};
+    	return ratio;
 
     }
 

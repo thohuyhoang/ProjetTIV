@@ -17,24 +17,19 @@ using namespace cv;
 using namespace std;
 using namespace imgProc;
 
-#define Y_REF 3508 ;
-
 namespace recup_imagettes {
 
-    void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix,bool test=false) {
+    void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix,double ratio,bool test=false) {
         double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
 
-        int y_ref = Y_REF;
-        int y_image = im.rows;
-        //int EPS_NETTOYAGE = (100/y_ref)*y_image; //Seuil a partir duquel on enleve les rectangles (detections des cases) en doubles
-        int EPS_NETTOYAGE = 100;
+        int EPS_NETTOYAGE = 100*ratio;
 
         // Convertir en niveau de gris
         Mat img_gray;
         cvtColor(im, img_gray, cv::COLOR_BGR2GRAY);
 
         // Charger le template
-        Mat templateImg = imread("../template_box3.png", cv::IMREAD_GRAYSCALE);
+        Mat templateImg = imread("../Pattern/template_box3.png", cv::IMREAD_GRAYSCALE);
         if (templateImg.empty()) {
             std::cerr << "Erreur : impossible de lire le template" << std::endl;
             exit(-1);
@@ -126,17 +121,14 @@ namespace recup_imagettes {
         //std::cout << squares.size()<< " detectés, " << squaresNettoye.size() << " après nettoyage" << std::endl;
     }
 
-    void effacer_cadre_rognage(Mat& crop,int y_image) {
-        int y_ref = Y_REF;
-
-        //int largeur_cadre = (5/y_ref)*y_image;
-        int largeur_cadre = 5;
+    void effacer_cadre_rognage(Mat& crop,double ratio) {
+        int largeur_cadre = 5*ratio;
         Rect roi(largeur_cadre, largeur_cadre, crop.cols - largeur_cadre*2,crop.rows - largeur_cadre*2);
         crop = crop(roi);
     }
 
-    void trier_imagettes(vector<CropImg>& crop_img_vector){
-        int gamma = 20;
+    void trier_imagettes(vector<CropImg>& crop_img_vector,double ratio){
+        int gamma = 20*ratio;
 
         std::sort(crop_img_vector.begin(), crop_img_vector.end(),
         [gamma](const CropImg& a,const CropImg& b) {
@@ -149,10 +141,10 @@ namespace recup_imagettes {
 
     }
 
+
     void effacer_cadre_morphpo(Mat& crop) {
         int KERNEL_SIZE = 200;
         int KERNEL_NETTOYAGE_SIZE = 2;
-
 
         cvtColor(crop,crop,cv::COLOR_BGR2GRAY);
 
