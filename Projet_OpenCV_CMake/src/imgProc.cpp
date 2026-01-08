@@ -628,7 +628,6 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     	}
 
     	return ratio;
-
     }
 
 

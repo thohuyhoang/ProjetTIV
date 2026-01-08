@@ -20,7 +20,7 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test2";
+	std::string dossierentree = "../src/test3";
 	string dossier_sortie = "../src/test";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
@@ -81,7 +81,7 @@ int main (void) {
 					to_string(scripteur%100) + "_" + to_string(ligne) + "_" + to_string(colonne);
 				ofstream myfile;
 				myfile.open(new_path + ".txt");
-				myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie" << endl;
+				myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isidore Gomendy, Tho Huy Hoang, Marie Revol" << endl;
 				myfile << "label " << picto[ligne] << endl;
 				myfile << "form " << scripteur << endl;
 				myfile << "scripter " << scripteur/100 << endl;
