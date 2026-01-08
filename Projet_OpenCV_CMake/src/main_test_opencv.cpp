@@ -20,7 +20,7 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test2";
+	std::string dossierentree = "../src/test3";
 	string dossier_sortie = "../src/res";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
@@ -49,6 +49,7 @@ int main (void) {
 		double ratio = check_resolution(img_rgb,ancien_ratio);
 		ancien_ratio = ratio;
 
+
 		cout << entry << endl;
 		double angleDeg = calculate_image_angle(img_rgb, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
@@ -59,31 +60,23 @@ int main (void) {
 
 		//cout << ratio << endl;
 
-		cv::Mat bandeau = im(cv::Rect((position_des_croix[0].x-700*ratio), (position_des_croix[0].y+160*ratio), 820*ratio, 80*ratio));
-
-		int scripteur = scripteurFromBandeau(bandeau,ratio);
-		scripteurListe.push_back(scripteur);
-
 		vector<Vec4i> imagettes_coords;
 		vector<Mat> imagettes;
 		try {
+
+			cv::Mat bandeau = im(cv::Rect((position_des_croix[0].x-700*ratio), (position_des_croix[0].y+160*ratio), 820*ratio, 80*ratio));
+
+			int scripteur = scripteurFromBandeau(bandeau,ratio);
+			scripteurListe.push_back(scripteur);
 
 			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix,imagettes,ratio);
 
 
 			//Trouve les picto
 			vector<string> picto = recup_labels(im,imagettes_coords,ratio,false);
-			// for (const string& label:picto) {
-			// 	cout << label << endl;
-			// }
 
 			//Trouve les tailles
 			vector<string> tailles = recup_labels(im,imagettes_coords,ratio,true);
-			// for (const string& label:tailles) {
-			// 	cout << label << endl;
-			// }
-
-
 
 			for (int i = 0; i < 35; i++)
 			{

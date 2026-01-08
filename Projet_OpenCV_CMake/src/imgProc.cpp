@@ -22,36 +22,6 @@ namespace imgProc {
     }
 
 
-    vector<Vec4i> lineDetectionHoughPLissed(Mat im,bool plot) {
-        Mat dst, cdst;
-
-        // Edge detection
-        Canny(im, dst, 50, 150, 3);
-
-        //Pour lisser car edge detection est un peu rude
-        GaussianBlur(dst, dst, cv::Size(5, 5), 0);
-
-        vector<Vec4i> linesP; // will hold the results of the detection
-        HoughLinesP(dst, linesP, 1, CV_PI/180, 50, 50, 10 ); // runs the actual detection
-
-        if (plot) {
-            dst.copyTo(cdst);
-            cvtColor(cdst, cdst, COLOR_GRAY2BGR);
-
-            // Draw the lines
-            for( size_t i = 0; i < linesP.size(); i++ )
-            {
-                Vec4i l = linesP[i];
-                line( cdst, Point(l[0], l[1]), Point(l[2], l[3]), Scalar(0,0,255), 3, LINE_AA);
-            }
-
-            cdst = reduction(cdst,5);
-            imshow("Detected Lines (in red)", cdst);
-        }
-
-        return linesP;
-    }
-
     //Recupère les imagettes
     //En entrée : l'image, le path ou écrir les imagettes rognés, une adress pour y stocker les coordonnées des imagettes (pour la fonction extraire labels)
     //et un vecteur avec les positions des croix (qui viennent de rotate image)
@@ -77,13 +47,6 @@ namespace imgProc {
 
             imagettes_coords.push_back(cropped[i].coord);
             images.push_back(cropped[i].img);
-            /*
-            string new_path = path + "/imagette_" + to_string(i) + ".png";
-            bool success = imwrite(new_path, cropped[i].img);
-            if (!success) {
-                std::cerr << "Erreur : Impossible d'écrire dans " << new_path << std::endl;
-            }
-            */
         }
 
     }
@@ -437,10 +400,6 @@ double calculate_image_angle(Mat& img_rgb, std::vector<cv::Point>& position_des_
             for (int i=0; i < 7; i++) {
                 for (int y:y_found) {
                     Vec4i coord_ligne = imagettes_coords[i*5];
-                    // if (templateNames[numTemplate] == "voiture.png") {
-                    //     cv::circle(img,Point(50,y+w/2),10,2,10);
-                    //     cv::circle(img,Point(250,(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 )),10,2,10);
-                    // }
                     if (abs(y+h/2-(coord_ligne[1]+ (coord_ligne[3] - coord_ligne[1])/2 + OFFSET_DETCTION_LIGNE) ) <= SEUIL_MEME_LIGNE) {
                         labels_found[i][numTemplate]++;
                     }
