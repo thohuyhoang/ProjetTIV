@@ -58,7 +58,7 @@ namespace imgProc {
     //En entrée : l'image, le path ou écrir les imagettes rognés, une adress pour y stocker les coordonnées des imagettes (pour la fonction extraire labels)
     //et un vecteur avec les positions des croix (qui viennent de rotate image)
     //En sortie : écrit les imagettes rognés avec le numéro de leur position. De 1 à 35, de haut en bas et de gauche a droite.
-    void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix) {
+    void extraire_imagettes(const Mat& img,const string& path,vector<Vec4i>& imagettes_coords, const vector<cv::Point>& position_des_croix, vector<Mat>& images) {
 
 
         //Extrait les imagettes en différentes images
@@ -74,15 +74,21 @@ namespace imgProc {
         //Tri les imagettes pour avoir leur position dans l'image (de haut en bas et de gauche à droite)
         trier_imagettes(cropped);
 
+
         //Sauvegarde les imagette dans un dossier
         for (int i=0;i<cropped.size();i++) {
+
             imagettes_coords.push_back(cropped[i].coord);
-            string new_path = path + "_imagette_" + to_string(i) + ".png";
+            images.push_back(cropped[i].img);
+            /*
+            string new_path = path + "/imagette_" + to_string(i) + ".png";
             bool success = imwrite(new_path, cropped[i].img);
             if (!success) {
                 std::cerr << "Erreur : Impossible d'écrire dans " << new_path << std::endl;
             }
+            */
         }
+
     }
 
     int scripteurFromBandeau(Mat bandeau)
@@ -296,9 +302,9 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
         // convert to degrees
         double angleDeg = std::acos(cosTheta) * 180.0 / CV_PI;
-        //std::cout << "Nombre de croix = " << position_des_croix.size() << std::endl;
+        std::cout << "Nombre de croix = " << position_des_croix.size() << std::endl;
 
-        //std::cout << "Angle between lines = " << angleDeg << " degrees" << std::endl;
+        std::cout << "Angle between lines = " << angleDeg << " degrees" << std::endl;
     	// // Sauvegarder le résultat
     	//cv::imwrite("../res8.png", img_rgb);
 
@@ -536,26 +542,6 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
     vector<int> check_resolution(Mat img) {
 
-
-
-        static Mat refImg;
-        static Size refSize;
-        static bool initialized = false;
-
-        //solution pour ne pas charger l'image de référence à chaque lancement
-        if (!initialized) {
-            string const refPath = "../../baseTest/00002.png";
-            refImg = imread(refPath);
-
-            if (refImg.empty()) {
-                throw runtime_error("Impossible de charger l'image de référence");
-            }
-
-            refSize = refImg.size();
-            initialized = true;
-        }
-
-        /*
         string refPath = "../../baseTest/00002.png";
 
 		//chargement img 00002
@@ -565,8 +551,6 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     	}
 
     	Size refSize = refImg.size();
-        */
-
     	Size imgSize = img.size();
 
     	//cas 1 : les 2 img font la même taille yahoo
