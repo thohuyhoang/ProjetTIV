@@ -95,9 +95,26 @@ namespace imgProc {
         cvtColor(bandeau,img_gray ,COLOR_BGR2GRAY);
 
         Mat thresh;
-        threshold(img_gray, thresh, 130, 255, THRESH_BINARY);
+        threshold(img_gray, thresh, 165, 255, THRESH_BINARY);
+        imshow("bandeau", thresh);
+        int KERNEL_SIZE = 5;
+        int KERNEL_NETTOYAGE_SIZE = 2;
 
+        Mat element = getStructuringElement(
+            MORPH_RECT,
+            Size(KERNEL_SIZE,
+                 KERNEL_SIZE),
+            Point(-1,
+                  -1));
 
+        //Ouverture pour des carrés noirs trop blancs
+        morphologyEx(thresh, thresh,
+                     MORPH_OPEN, element,
+                     Point(-1, -1), 1);
+        //Fermeture pour faire au plus disparaitre les croix
+        morphologyEx(thresh, thresh,
+                     MORPH_CLOSE, element,
+                     Point(-1, -1), 1);
 
 
         const int longueur = bandeau.size[0];

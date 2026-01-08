@@ -20,8 +20,8 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test3";
-	string dossier_sortie = "../src/res";
+	std::string dossierentree = "../src/test2";
+	string dossier_sortie = "../src/test";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
@@ -39,7 +39,6 @@ int main (void) {
 
 	for (const auto& entry : scan)
 	{
-
 		cout << entry << endl;
 		double angleDeg = calculate_image_angle(dossierentree + "/" + entry, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
@@ -51,7 +50,8 @@ int main (void) {
 		double ratio = check_resolution(im,ancien_ratio);
 		ancien_ratio = ratio;
 
-		cv::Mat bandeau = im(cv::Rect(1410*ratio, 585*ratio, 860*ratio, 80*ratio));
+		cv::Mat bandeau = im(cv::Rect((position_des_croix[0].x-700)*ratio, (position_des_croix[0].y+160)*ratio, 820*ratio, 80*ratio));
+
 		int scripteur = scripteurFromBandeau(bandeau,ratio);
 		scripteurListe.push_back(scripteur);
 
