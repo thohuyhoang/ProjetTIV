@@ -1,7 +1,6 @@
 
-Lancer l’IDE CLion avec la commande clion
+Explains the method used + performance results: rate of success, quality of
+extraction, cases of failure‚Ä¶
 
-Importer le projet
 
-Compiler et tester
 
