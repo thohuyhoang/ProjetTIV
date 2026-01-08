@@ -1,8 +1,0 @@
-Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie
-label voiture
-form 116
-scripter 1
-page 16
-row 1
-column  2
-size large

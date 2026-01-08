@@ -1,8 +1,0 @@
-Projet TIV, Yannick Ancel, Arthur Coquet, Isodore Gomendy, Tho Huy Hoang, Marie
-label cascade
-form 1608
-scripter 16
-page 8
-row 5
-column  0
-size medium
