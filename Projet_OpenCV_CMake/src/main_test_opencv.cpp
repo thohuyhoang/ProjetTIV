@@ -15,13 +15,17 @@ using namespace recup_imagettes;
 
 namespace fs = std::filesystem;
 
-int main (void) {
+int main (int argc, char* argv[]) {
 
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test3";
-	string dossier_sortie = "../src/res";
+	if (argc < 2) {
+		throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
+	}
+
+	std::string dossierentree = argv[1];
+	string dossier_sortie = argv[2];
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
