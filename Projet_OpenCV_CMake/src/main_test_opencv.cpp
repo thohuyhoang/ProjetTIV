@@ -20,8 +20,8 @@ int main (void) {
 
 	std::vector<std::string> scan;
 	// lire des noms des fichiers
-	std::string dossierentree = "../src/test3";
-	string dossier_sortie = "../src/test";
+	std::string dossierentree = "../src/test2";
+	string dossier_sortie = "../src/res";
 
 	for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
@@ -39,18 +39,27 @@ int main (void) {
 
 	for (const auto& entry : scan)
 	{
+		// Charger l'image couleur
+		cv::Mat img_rgb = cv::imread(dossierentree + "/" + entry);
+		if (img_rgb.empty()) {
+			std::cerr << "Erreur : impossible de lire l'image" << std::endl;
+			return -1;
+		}
+
+		double ratio = check_resolution(img_rgb,ancien_ratio);
+		ancien_ratio = ratio;
+
 		cout << entry << endl;
-		double angleDeg = calculate_image_angle(dossierentree + "/" + entry, position_des_croix);
+		double angleDeg = calculate_image_angle(img_rgb, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
 		im=rotate_image(dossierentree + "/" + entry,angleDeg-35.2);
 		//imshow("image",im);
 		//waitKey(0);
 		//cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
 
-		double ratio = check_resolution(im,ancien_ratio);
-		ancien_ratio = ratio;
+		//cout << ratio << endl;
 
-		cv::Mat bandeau = im(cv::Rect((position_des_croix[0].x-700)*ratio, (position_des_croix[0].y+160)*ratio, 820*ratio, 80*ratio));
+		cv::Mat bandeau = im(cv::Rect((position_des_croix[0].x-700*ratio), (position_des_croix[0].y+160*ratio), 820*ratio, 80*ratio));
 
 		int scripteur = scripteurFromBandeau(bandeau,ratio);
 		scripteurListe.push_back(scripteur);
@@ -60,6 +69,7 @@ int main (void) {
 		try {
 
 			extraire_imagettes(im,dossier_sortie + "/"  + entry,imagettes_coords,position_des_croix,imagettes,ratio);
+
 
 			//Trouve les picto
 			vector<string> picto = recup_labels(im,imagettes_coords,ratio,false);
@@ -72,6 +82,8 @@ int main (void) {
 			// for (const string& label:tailles) {
 			// 	cout << label << endl;
 			// }
+
+
 
 			for (int i = 0; i < 35; i++)
 			{

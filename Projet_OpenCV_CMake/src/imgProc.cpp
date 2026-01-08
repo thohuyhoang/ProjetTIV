@@ -195,20 +195,14 @@ double distance2points(int x1, int y1, int x2, int y2) {
     return std::sqrt(dx*dx + dy*dy);
 }
 
-double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>& position_des_croix) {
-    // Charger l'image couleur
-    cv::Mat img_rgb = cv::imread(lien_d_image);
-    if (img_rgb.empty()) {
-        std::cerr << "Erreur : impossible de lire l'image" << std::endl;
-        return -1;
-    }
+double calculate_image_angle(Mat& img_rgb, std::vector<cv::Point>& position_des_croix) {
 
     // Convertir en niveau de gris
     cv::Mat img_gray;
     cv::cvtColor(img_rgb, img_gray, cv::COLOR_BGR2GRAY);
 
     // Charger le template
-    cv::Mat templateImg = cv::imread("../croix.png", cv::IMREAD_GRAYSCALE);
+    cv::Mat templateImg = cv::imread("../Pattern/croix.png", cv::IMREAD_GRAYSCALE);
     if (templateImg.empty()) {
         std::cerr << "Erreur : impossible de lire le template" << std::endl;
         return -1;
@@ -324,7 +318,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 
     	return angleDeg;
     }
-    std::cout << "Cannot find the angle of the image "<< lien_d_image<<std::endl;
+    //std::cout << "Cannot find the angle of the image "<< lien_d_image<<std::endl;
 
 
     return 0;
@@ -486,7 +480,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
     cv::cvtColor(img_rgb, img_gray, cv::COLOR_BGR2GRAY);
 
     // Charger le template
-    cv::Mat templateImg = cv::imread("../croix.png", cv::IMREAD_GRAYSCALE);
+    cv::Mat templateImg = cv::imread("../croix_picto.png", cv::IMREAD_GRAYSCALE);
     if (templateImg.empty()) {
         std::cerr << "Erreur : impossible de lire le template" << std::endl;
         return vector<Point>();
@@ -588,7 +582,7 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
             "bonhomme.png",
             "bonhomme_couche.png",
             "cascade.png",
-            "croix.png",
+            "croix_picto.png",
             "eclair.png",
             "F.png",
             "feu.png",
@@ -600,7 +594,8 @@ double calculate_image_angle(const string& lien_d_image, std::vector<cv::Point>&
 			"large.png",
             "medium.png",
             "small.png",
-    	    "template_box3.png"
+    	    "template_box3.png",
+            "croix.png"
     	};
 
 		string outputDir = "../Pattern";
