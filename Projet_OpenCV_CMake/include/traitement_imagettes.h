@@ -1,16 +1,13 @@
 //
-// Created by isidore on 11/12/2025.
+// Created by ancel-yannick on 19/01/2026.
 //
 
 #ifndef PROJET_OPENCV_CMAKE_TRAITEMENT_IMAGETTES_H
 #define PROJET_OPENCV_CMAKE_TRAITEMENT_IMAGETTES_H
 
-using namespace cv;
-namespace recup_imagettes {
 
-    void traitement(Mat& img);
-
-};
-
-
+namespace traitement_imagettes
+{
+    void traitement(const Mat& imagette);
+}
 #endif //PROJET_OPENCV_CMAKE_TRAITEMENT_IMAGETTES_H

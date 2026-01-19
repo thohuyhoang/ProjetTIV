@@ -1,4 +1,6 @@
 #include <iostream>
+
+
 using namespace std;
 
 #include "opencv2/imgproc.hpp"
@@ -89,6 +91,7 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 				myfile << "column  " << colonne << endl;
 				if (tailles[ligne] !="R")
 				{
+					cout << "size " << tailles[ligne] << endl;
 					myfile << "size " << tailles[ligne]<< endl;
 				}
 				myfile.close();
@@ -128,7 +131,8 @@ int main (int argc, char* argv[]) {
 
 	std::string dossierentree = argv[1];
 	std::string dossier_sortie = argv[2];
-	extraction(dossierentree,dossier_sortie);
+	//extraction(dossierentree,dossier_sortie);
+	cv::Mat imagette_test = cv::imread( "/imagette_test" );
 
 	return EXIT_SUCCESS;
 }
