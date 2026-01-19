@@ -4,7 +4,7 @@
 #include "../include/traitement_imagettes.h"
 namespace traitement_imagettes
 {
-    cv::Mat traitement(cv::Mat& imagette)
+    void traitement(cv::Mat& imagette)
     {
         Mat img_gray;
         cvtColor(imagette,img_gray ,COLOR_BGR2GRAY);

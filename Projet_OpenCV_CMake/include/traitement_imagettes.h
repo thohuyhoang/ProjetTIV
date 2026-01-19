@@ -9,8 +9,6 @@ using namespace cv;
 namespace recup_imagettes {
 
     void traitement(Mat& img);
-    void effacer_cadre_rognage(Mat& crop,double ratio);
-    void trier_imagettes(vector<CropImg>& crop_img_vector,double ratio);
 
 };
 

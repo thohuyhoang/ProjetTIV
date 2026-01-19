@@ -15,19 +15,9 @@ using namespace recup_imagettes;
 
 namespace fs = std::filesystem;
 
-int main (int argc, char* argv[]) {
-
-
+int extraction(const string& dossierentree, const string& dossier_sortie){
 	std::vector<std::string> scan;
-	// lire des noms des fichiers
-	if (argc < 2) {
-		throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
-	}
-
-	std::string dossierentree = argv[1];
-	string dossier_sortie = argv[2];
-
-	for (const auto& entry : fs::directory_iterator(dossierentree)) {
+		for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		if (entry.is_regular_file()) {
 			scan.push_back(entry.path().filename().string());
 		}
@@ -124,10 +114,21 @@ int main (int argc, char* argv[]) {
 			//cerr << e.what();
 		}
 	}
+	return EXIT_SUCCESS;
+}
+
+int main (int argc, char* argv[]) {
 
 
-	//termine le programme lorsqu'une touche est frappee
-	//waitKey(0);
-	//system("pause");
+
+	// lire des noms des fichiers
+	if (argc < 2) {
+		throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
+	}
+
+	std::string dossierentree = argv[1];
+	std::string dossier_sortie = argv[2];
+	extraction(dossierentree,dossier_sortie);
+
 	return EXIT_SUCCESS;
 }
