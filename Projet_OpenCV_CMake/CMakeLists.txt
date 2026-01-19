@@ -11,6 +11,7 @@ include_directories(include ${OpenCV_INCLUDE_DIRS})
 
 
 add_executable(Projet_OpenCV_CMake
-        src/main_test_opencv.cpp)
+        src/main_test_opencv.cpp
+        src/traitement_imagettes.cpp)
 
 target_link_libraries(Projet_OpenCV_CMake ${OpenCV_LIBS})
