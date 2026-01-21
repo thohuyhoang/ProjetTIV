@@ -128,6 +128,17 @@ void creationfichierfeatures(const string& chemin)
 {
 	ofstream myfile;
 	myfile.open(chemin);
+	myfile << endl;
+
+	// --- AJOUTEZ VOS FEATURES ICI --- //
+	myfile << "@RELATION FEATURES" << endl;
+	myfile << "@ATTRIBUTE pourcentage_noir NUMERIC" << endl;
+	myfile << "@ATTRIBUTE largeur NUMERIC" << endl;
+	myfile << "@ATTRIBUTE hauteur NUMERIC" << endl;
+	// --- AJOUTEZ VOS FEATURES ICI --- //
+
+
+	myfile << endl;
 	myfile << "@DATA" << endl;
 	myfile.close();
 }
