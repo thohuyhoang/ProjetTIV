@@ -1,5 +1,7 @@
 #include <iostream>
 
+#include "traitement_imagettes.h"
+
 
 using namespace std;
 
@@ -15,6 +17,8 @@ using namespace recup_imagettes;
 #include <filesystem>
 #include <fstream>
 
+#include "traitement_imagettes.h"
+using namespace traitement_imagettes;
 namespace fs = std::filesystem;
 
 int extraction(const string& dossierentree, const string& dossier_sortie){
@@ -132,7 +136,8 @@ int main (int argc, char* argv[]) {
 	std::string dossierentree = argv[1];
 	std::string dossier_sortie = argv[2];
 	//extraction(dossierentree,dossier_sortie);
-
+	Mat imagette = imread("../imagette_test.png");
+	traitement(imagette);
 
 
 	return EXIT_SUCCESS;
