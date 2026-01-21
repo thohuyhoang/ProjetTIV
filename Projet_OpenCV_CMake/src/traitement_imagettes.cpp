@@ -103,7 +103,7 @@ namespace traitement_imagettes
         std::vector<std::vector<cv::Point>> contours;
         std::vector<cv::Vec4i> hierarchy;
         Mat inv;
-        invert(imagette,inv);
+        bitwise_not(imagette, inv);
         imshow("inv",inv);
         waitKey();
         cv::findContours(inv, contours, hierarchy,
