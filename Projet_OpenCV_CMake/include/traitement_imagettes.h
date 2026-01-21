@@ -7,6 +7,7 @@
 #include <opencv2/core/mat.hpp>
 
 using namespace std;
+using namespace cv;
 namespace traitement_imagettes
 {
     void traitement(const cv::Mat& imagette, const string& sortie);
@@ -21,7 +22,7 @@ namespace traitement_imagettes
     //T& f : la fonction a appliquer
     //Args... args : le reste des arguments à passer à la fonction
     template<typename T,typename... Args>
-    std::vector<float> zoning(const Mat& img,Vec2i zones,T& f,Args...args) {
+    std::vector<float> zoning(const cv::Mat& img, cv::Vec2i zones,T& f,Args...args) {
         int x_len = img.cols;
         int y_len = img.rows;
 
@@ -31,7 +32,6 @@ namespace traitement_imagettes
         int y_zone_len = y_len/zones[1];
 
         for (int i=0;i<=x_len-x_zone_len;i+=x_zone_len) {
-            cout << "i:" << i << endl;
             for (int j=0;j<=y_len-y_zone_len;j+=y_zone_len) {
                 Mat new_img = img(Rect(i,j,x_zone_len,y_zone_len));
                 res.push_back(f(new_img,args...));
