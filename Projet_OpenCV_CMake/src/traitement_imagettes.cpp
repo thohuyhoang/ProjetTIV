@@ -25,11 +25,14 @@ namespace traitement_imagettes
         imshow("thresh", thresh);
 
 
-        //AJOUTEZ LAPPEL DE VOS FEATURES ICI
+        // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
+
         features.push_back(std::to_string(pourcentage_noir(thresh)));
-        cout << "features : " << features[0] << endl;
+
         features.push_back(largeurhauteur(thresh));
-        cout << "features : " << features[1] << endl;
+
+
+        // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
 
         string ligne = "";
         for (int i = 0; i < features.size()-1; i++)
