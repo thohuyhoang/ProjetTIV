@@ -133,8 +133,15 @@ void creationfichierfeatures(const string& chemin)
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 	myfile << "@RELATION FEATURES" << endl;
 	myfile << "@ATTRIBUTE pourcentage_noir NUMERIC" << endl;
+
 	myfile << "@ATTRIBUTE largeur NUMERIC" << endl;
 	myfile << "@ATTRIBUTE hauteur NUMERIC" << endl;
+
+	myfile << "@ATTRIBUTE centre_masse_x NUMERIC" << endl;
+	myfile << "@ATTRIBUTE centre_masse_y NUMERIC" << endl;
+	myfile << "@ATTRIBUTE aire NUMERIC" << endl;
+	myfile << "@ATTRIBUTE perimetre NUMERIC" << endl;
+
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 
 

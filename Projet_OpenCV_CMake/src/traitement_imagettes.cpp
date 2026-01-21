@@ -30,6 +30,7 @@ namespace traitement_imagettes
         features.push_back(std::to_string(pourcentage_noir(thresh)));
 
         features.push_back(largeurhauteur(thresh));
+        features.push_back(perimetre_centre_masse(thresh));
 
 
         // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
@@ -97,11 +98,15 @@ namespace traitement_imagettes
 
     }
 
-    void perimetre_centre_masse(const Mat& imagette)
+    string perimetre_centre_masse(const Mat& imagette)
     {
         std::vector<std::vector<cv::Point>> contours;
         std::vector<cv::Vec4i> hierarchy;
-        cv::findContours(imagette, contours, hierarchy,
+        Mat inv;
+        invert(imagette,inv);
+        imshow("inv",inv);
+        waitKey();
+        cv::findContours(inv, contours, hierarchy,
                          cv::RETR_LIST, cv::CHAIN_APPROX_SIMPLE);
 
         // Premier contour
@@ -124,6 +129,7 @@ namespace traitement_imagettes
         std::cout<<"area: "<<area<<std::endl;
         double perimeter = arcLength(cnt,true);
         std::cout<<"perimeter: "<<perimeter<<std::endl;
+        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter);
 
 
 
