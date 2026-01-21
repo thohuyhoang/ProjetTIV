@@ -132,7 +132,8 @@ int main (int argc, char* argv[]) {
 	std::string dossierentree = argv[1];
 	std::string dossier_sortie = argv[2];
 	//extraction(dossierentree,dossier_sortie);
-	cv::Mat imagette_test = cv::imread( "/imagette_test" );
+
+
 
 	return EXIT_SUCCESS;
 }

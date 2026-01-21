@@ -4,13 +4,16 @@
 
 #include "../include/traitement_imagettes.h"
 
+#include <opencv2/highgui.hpp>
+#include <opencv2/imgproc.hpp>
+using namespace cv;
 namespace traitement_imagettes
 {
     void traitement(const Mat& imagette){
         Mat img_gray;
         cvtColor(imagette,img_gray ,COLOR_BGR2GRAY);
 
-        Mat thresh;
+        cv::Mat thresh;
         threshold(img_gray, thresh, 165, 255, THRESH_BINARY);
 
         imshow("thresh", thresh);
