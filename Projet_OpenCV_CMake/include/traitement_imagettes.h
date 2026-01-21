@@ -9,8 +9,9 @@
 using namespace std;
 namespace traitement_imagettes
 {
-    void traitement(const cv::Mat& imagette);
+    void traitement(const cv::Mat& imagette, const string& sortie);
     float pourcentage_noir(const cv::Mat& imagette);
-    vector<int> largeurhauteur(const cv::Mat& imagette);
+    string largeurhauteur(const cv::Mat& imagette);
+    void perimetre_centre_masse(const cv::Mat& imagette);
 }
 #endif //PROJET_OPENCV_CMAKE_TRAITEMENT_IMAGETTES_H

@@ -13,7 +13,7 @@ using namespace cv;
 using namespace imgProc;
 #include "recup_imagettes.cpp"
 using namespace recup_imagettes;
-#include <iostream>
+
 #include <filesystem>
 #include <fstream>
 
@@ -124,6 +124,14 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 	return EXIT_SUCCESS;
 }
 
+void creationfichierfeatures(const string& chemin)
+{
+	ofstream myfile;
+	myfile.open(chemin);
+	myfile << "@DATA" << endl;
+	myfile.close();
+}
+
 int main (int argc, char* argv[]) {
 
 
@@ -137,7 +145,10 @@ int main (int argc, char* argv[]) {
 	std::string dossier_sortie = argv[2];
 	//extraction(dossierentree,dossier_sortie);
 	Mat imagette = imread("../imagette_test.png");
-	traitement(imagette);
+
+	string fichierfeatures = "../features.arff";
+	creationfichierfeatures(fichierfeatures);
+	traitement(imagette,fichierfeatures);
 
 
 	return EXIT_SUCCESS;
