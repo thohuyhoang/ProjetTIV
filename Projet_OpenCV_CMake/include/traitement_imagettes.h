@@ -13,5 +13,32 @@ namespace traitement_imagettes
     float pourcentage_noir(const cv::Mat& imagette);
     string largeurhauteur(const cv::Mat& imagette);
     void perimetre_centre_masse(const cv::Mat& imagette);
+    void traitement(const cv::Mat& imagette);
+
+    //Permet d'appliquer f sur des zones
+    //Mat img : l'image a traiter
+    //Vec2i zones: 2 int qui correspondent a la taille de la grille a faire
+    //T& f : la fonction a appliquer
+    //Args... args : le reste des arguments à passer à la fonction
+    template<typename T,typename... Args>
+    std::vector<float> zoning(const Mat& img,Vec2i zones,T& f,Args...args) {
+        int x_len = img.cols;
+        int y_len = img.rows;
+
+        std::vector<float> res;
+
+        int x_zone_len = x_len/zones[0];
+        int y_zone_len = y_len/zones[1];
+
+        for (int i=0;i<=x_len-x_zone_len;i+=x_zone_len) {
+            cout << "i:" << i << endl;
+            for (int j=0;j<=y_len-y_zone_len;j+=y_zone_len) {
+                Mat new_img = img(Rect(i,j,x_zone_len,y_zone_len));
+                res.push_back(f(new_img,args...));
+            }
+        }
+
+        return res;
+    }
 }
 #endif //PROJET_OPENCV_CMAKE_TRAITEMENT_IMAGETTES_H
