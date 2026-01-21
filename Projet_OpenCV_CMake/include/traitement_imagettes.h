@@ -22,11 +22,12 @@ namespace traitement_imagettes
     //T& f : la fonction a appliquer
     //Args... args : le reste des arguments à passer à la fonction
     template<typename T,typename... Args>
-    std::vector<float> zoning(const cv::Mat& img, cv::Vec2i zones,T& f,Args...args) {
+    auto zoning(const cv::Mat& img, cv::Vec2i zones,T& f,Args...args) {
         int x_len = img.cols;
         int y_len = img.rows;
 
-        std::vector<float> res;
+        using ReturnType = std::invoke_result_t<T, cv::Mat, Args...>;
+        std::vector<ReturnType> res;
 
         int x_zone_len = x_len/zones[0];
         int y_zone_len = y_len/zones[1];
