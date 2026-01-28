@@ -32,7 +32,7 @@ namespace traitement_imagettes
         features.push_back(largeurhauteur(thresh));
         features.push_back(perimetre_centre_masse(thresh));
 
-        features.push_back(extraire_hu_moments(imagette));
+        features.push_back(extraire_hu_moments(thresh));
 
 
         // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
@@ -133,36 +133,34 @@ namespace traitement_imagettes
         std::cout<<"perimeter: "<<perimeter<<std::endl;
         return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter);
 
-
-
-    }
-
-    string extraire_hu_moments(const Mat& img){
-        double hu[7];
-        string res;
-        Mat img_gray;
-        Mat canny;
-        cvtColor( img, img_gray, COLOR_BGR2GRAY );
-        blur( img_gray, img_gray, Size(3,3) );
-        Canny( img_gray, canny, 100, 100*100, 3 );
-        vector<vector<Point> > contours2;
-        HuMoments(moments(canny), hu);
-        /*
-        cout << hu[0] << endl;
-        cout << hu[1] << endl;
-        cout << hu[2] << endl;
-        cout << hu[3] << endl;
-        cout << hu[4] << endl;
-        cout << hu[5] << endl;
-        cout << hu[6] << endl;
-        */
-        for (int i = 0; i < 7; i++) {
-            res += hu[i];
-            if (i != 6) {
-                res += ",";
+        string extraire_hu_moments(const Mat& img){
+            double hu[7];
+            string res;
+            Mat img_gray;
+            Mat canny;
+            cvtColor( img, img_gray, COLOR_BGR2GRAY );
+            blur( img_gray, img_gray, Size(3,3) );
+            Canny( img_gray, canny, 100, 100*100, 3 );
+            vector<vector<Point> > contours2;
+            HuMoments(moments(canny), hu);
+            /*
+            cout << hu[0] << endl;
+            cout << hu[1] << endl;
+            cout << hu[2] << endl;
+            cout << hu[3] << endl;
+            cout << hu[4] << endl;
+            cout << hu[5] << endl;
+            cout << hu[6] << endl;
+            */
+            for (int i = 0; i < 7; i++) {
+                res += hu[i];
+                if (i != 6) {
+                    res += ",";
+                }
             }
+            return res;
         }
-        return res;
+
     }
 }
 

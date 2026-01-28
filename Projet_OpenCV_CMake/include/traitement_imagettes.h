@@ -15,7 +15,7 @@ namespace traitement_imagettes
     string largeurhauteur(const cv::Mat& imagette);
     string perimetre_centre_masse(const cv::Mat& imagette);
     void traitement(const cv::Mat& imagette);
-    string extraire_hu_moments(const cv::Mat& imagette);
+    string extraire_hu_moments(Mat imagette);
 
     //Permet d'appliquer f sur des zones
     //Mat img : l'image a traiter
