@@ -13,7 +13,7 @@ namespace traitement_imagettes
     void traitement(const cv::Mat& imagette, const string& sortie);
     float pourcentage_noir(const cv::Mat& imagette);
     string largeurhauteur(const cv::Mat& imagette);
-    string perimetre_centre_masse(const cv::Mat& imagette);
+    string perimetre_centre_masse_avg_centroid(const cv::Mat& imagette);
     void traitement(const cv::Mat& imagette);
     string extraire_hu_moments(Mat imagette);
 

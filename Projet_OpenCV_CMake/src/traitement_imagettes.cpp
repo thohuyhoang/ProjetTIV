@@ -30,7 +30,7 @@ namespace traitement_imagettes
         features.push_back(std::to_string(pourcentage_noir(thresh)));
 
         features.push_back(largeurhauteur(thresh));
-        features.push_back(perimetre_centre_masse(thresh));
+        features.push_back(perimetre_centre_masse_avg_centroid(thresh));
 
         features.push_back(extraire_hu_moments(thresh));
 
@@ -100,7 +100,7 @@ namespace traitement_imagettes
 
     }
 
-    string perimetre_centre_masse(const Mat& imagette)
+    string perimetre_centre_masse_avg_centroid(const Mat& imagette)
     {
         std::vector<std::vector<cv::Point>> contours;
         std::vector<cv::Vec4i> hierarchy;
@@ -131,7 +131,16 @@ namespace traitement_imagettes
         std::cout<<"area: "<<area<<std::endl;
         double perimeter = arcLength(cnt,true);
         std::cout<<"perimeter: "<<perimeter<<std::endl;
-        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter);
+        Point centroid = Point(cx,cy);
+        float totalDistance = 0.0f;
+        for (const auto& pt : cnt) {
+            // cv::norm computes the Euclidean distance
+            totalDistance += cv::norm(pt - centroid);
+        }
+
+        double avg_centroidal_radius = totalDistance / cnt.size();
+
+        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
 
         string extraire_hu_moments(const Mat& img){
             double hu[7];
