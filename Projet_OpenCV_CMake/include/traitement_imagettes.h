@@ -16,6 +16,8 @@ namespace traitement_imagettes
     string perimetre_centre_masse(const cv::Mat& imagette);
     void traitement(const cv::Mat& imagette);
 
+    void extraire_rect(const Mat& src,Mat& dst);
+
     //Permet d'appliquer f sur des zones
     //Mat img : l'image a traiter
     //Vec2i zones: 2 int qui correspondent a la taille de la grille a faire

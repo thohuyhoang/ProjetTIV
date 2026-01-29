@@ -128,7 +128,6 @@ void creationfichierfeatures(const string& chemin)
 {
 	ofstream myfile;
 	myfile.open(chemin);
-	myfile << endl;
 
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 	myfile << "@RELATION FEATURES" << endl;
@@ -162,11 +161,39 @@ int main (int argc, char* argv[]) {
 	std::string dossierentree = argv[1];
 	std::string dossier_sortie = argv[2];
 	//extraction(dossierentree,dossier_sortie);
-	Mat imagette = imread("../imagette_test.png");
+	//Mat imagette = imread("../p_nul.png");
+
 
 	string fichierfeatures = "../features.arff";
 	creationfichierfeatures(fichierfeatures);
+
+	std::vector<std::string> scan;
+	for (const auto& entry : fs::directory_iterator("../src/testfeatures")) {
+		if (entry.is_regular_file()) {
+			scan.push_back(entry.path().filename().string());
+		}
+	}
+
+	for (const auto& entry : scan)
+	{
+		// Charger l'image couleur
+		cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
+
+		if (imagette.empty()) {
+			std::cerr << "Erreur : impossible de lire l'image" << std::endl;
+			return -1;
+		}
+		traitement(imagette,fichierfeatures);
+	}
+
+	/* Pour traiter juste une imagette
+	cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
 	traitement(imagette,fichierfeatures);
+	*/
+	waitKey();
+
+
+
 
 
 	return EXIT_SUCCESS;
