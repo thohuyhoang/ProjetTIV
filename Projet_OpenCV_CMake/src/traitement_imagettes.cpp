@@ -141,8 +141,9 @@ namespace traitement_imagettes
         double avg_centroidal_radius = totalDistance / cnt.size();
 
         return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
+    }
 
-        string extraire_hu_moments(const Mat& img){
+    string extraire_hu_moments(const Mat& img){
             double hu[7];
             string res;
             Mat img_gray;
@@ -171,6 +172,6 @@ namespace traitement_imagettes
         }
 
     }
-}
+
 
 
