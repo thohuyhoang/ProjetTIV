@@ -245,7 +245,7 @@ namespace traitement_imagettes
         return to_string(imagette_cropped.size().width) + ',' + to_string(imagette_cropped.size().height);
     }
 
-    string perimetre_centre_masse(const Mat& imagette)
+    string perimetre_centre_masse_avg_centroid(const Mat& imagette)
     {
         std::vector<std::vector<cv::Point>> contours;
         std::vector<cv::Vec4i> hierarchy;
@@ -276,10 +276,48 @@ namespace traitement_imagettes
         /*std::cout<<"cx: "<<cx<<" cy:  "<<cy<<std::endl;
         std::cout<<"area: "<<area<<std::endl;*/
         double perimeter = arcLength(cnt,true);
-        ///std::cout<<"perimeter: "<<perimeter<<std::endl;
-        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter);
+        std::cout<<"perimeter: "<<perimeter<<std::endl;
+        Point centroid = Point(cx,cy);
+        float totalDistance = 0.0f;
+        for (const auto& pt : cnt) {
+            // cv::norm computes the Euclidean distance
+            totalDistance += cv::norm(pt - centroid);
+        }
 
+        double avg_centroidal_radius = totalDistance / cnt.size();
 
+        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
+    }
+
+    string extraire_hu_moments(const Mat& img){
+            double hu[7];
+            string res;
+            Mat img_gray;
+            Mat canny;
+            cvtColor( img, img_gray, COLOR_BGR2GRAY );
+            blur( img_gray, img_gray, Size(3,3) );
+            Canny( img_gray, canny, 100, 100*100, 3 );
+            vector<vector<Point> > contours2;
+            HuMoments(moments(canny), hu);
+            /*
+            cout << hu[0] << endl;
+            cout << hu[1] << endl;
+            cout << hu[2] << endl;
+            cout << hu[3] << endl;
+            cout << hu[4] << endl;
+            cout << hu[5] << endl;
+            cout << hu[6] << endl;
+            */
+            for (int i = 0; i < 7; i++) {
+                res += hu[i];
+                if (i != 6) {
+                    res += ",";
+                }
+            }
+            return res;
+        }
 
     }
-}
+
+
+
