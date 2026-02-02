@@ -33,11 +33,9 @@ namespace traitement_imagettes
         //adaptiveThreshold(img_gray,thresh,255,ADAPTIVE_THRESH_GAUSSIAN_C,THRESH_BINARY,11,2);
 
 
-        imshow("thresh",thresh);
-
         Mat img_cropped;
         extraire_rect(thresh,img_cropped);
-        imshow("cropped", img_cropped);
+
 
 
 
