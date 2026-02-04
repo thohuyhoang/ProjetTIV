@@ -133,14 +133,15 @@ void creationfichierfeatures(const string& chemin)
 	myfile << "@RELATION FEATURES" << endl;
 	myfile << "@ATTRIBUTE pourcentage_noir NUMERIC" << endl;
 
-	myfile << "@ATTRIBUTE largeur NUMERIC" << endl;
-	myfile << "@ATTRIBUTE hauteur NUMERIC" << endl;
+	myfile << "@ATTRIBUTE largeur_sur_hauteur NUMERIC" << endl;
 
+
+	/*
 	myfile << "@ATTRIBUTE centre_masse_x NUMERIC" << endl;
 	myfile << "@ATTRIBUTE centre_masse_y NUMERIC" << endl;
 	myfile << "@ATTRIBUTE aire NUMERIC" << endl;
 	myfile << "@ATTRIBUTE perimetre NUMERIC" << endl;
-
+	*/
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 
 
@@ -148,7 +149,33 @@ void creationfichierfeatures(const string& chemin)
 	myfile << "@DATA" << endl;
 	myfile.close();
 }
+void normalisationfeatures(const string& entree,const string& sortie)
+{
+	ifstream myfile;
+	myfile.open(entree);
 
+	ofstream norm;
+	norm.open(sortie);
+	norm.close();
+
+
+	string line;
+	bool donnees = false;
+	while (getline (myfile, line)) {
+		// Output the text from the file
+
+		if (donnees == true)
+		{
+			cout <<line<< endl;
+		}
+		if (line == "@DATA")
+		{
+			donnees = true;
+		}
+	}
+
+	myfile.close();
+}
 int main (int argc, char* argv[]) {
 
 
@@ -166,9 +193,13 @@ int main (int argc, char* argv[]) {
 
 	string fichierfeatures = "../features.arff";
 	creationfichierfeatures(fichierfeatures);
+	string featuresn = "../featuresnormalized.arff";
+	creationfichierfeatures(featuresn);
+
+	string dossier_imagettes = "../src/testfeatures";
 
 	std::vector<std::string> scan;
-	for (const auto& entry : fs::directory_iterator("../src/testfeatures")) {
+	for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {
 		if (entry.is_regular_file()) {
 			scan.push_back(entry.path().filename().string());
 		}
@@ -177,7 +208,7 @@ int main (int argc, char* argv[]) {
 	for (const auto& entry : scan)
 	{
 		// Charger l'image couleur
-		cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
+		cv::Mat imagette = cv::imread(dossier_imagettes + '/' + entry);
 
 		if (imagette.empty()) {
 			std::cerr << "Erreur : impossible de lire l'image" << std::endl;
@@ -185,6 +216,9 @@ int main (int argc, char* argv[]) {
 		}
 		traitement(imagette,fichierfeatures);
 	}
+
+	normalisationfeatures(fichierfeatures, featuresn);
+
 
 	/* Pour traiter juste une imagette
 	cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
