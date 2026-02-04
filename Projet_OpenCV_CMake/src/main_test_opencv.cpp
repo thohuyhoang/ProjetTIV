@@ -249,8 +249,7 @@ int main (int argc, char* argv[]) {
 	std::string dossierentree = argv[1];
 	std::string dossier_sortie = argv[2];
 	//extraction(dossierentree,dossier_sortie);
-	//Mat imagette = imread("../p_nul.png");
-
+	Mat imagette = imread("../test_img.png");
 
 	string fichierfeatures = "../features.arff";
 	creationfichierfeatures(fichierfeatures);

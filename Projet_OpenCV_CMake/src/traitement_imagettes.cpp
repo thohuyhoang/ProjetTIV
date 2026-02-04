@@ -13,12 +13,22 @@ using namespace std;
 RNG rng(12345);
 namespace traitement_imagettes
 {
+    vector<string> mes_features_for_zoning(const Mat& normalized) {
+
+        vector<string> features;
+
+        features.push_back(std::to_string(pourcentage_noir(normalized)));
+
+        features.push_back(perimetre_centre_masse_avg_centroid(normalized));
+
+        return features;
+    }
+
     void traitement(const Mat& imagette, const string& sortie){
 
         vector<string> features;
         //Liste des features, au format string. Un élement du vecteur peut contenir plusieurs features
         // tant qu'elles sont séparées par des virgules, par exemple "7,5,6,2", "8" deux éléments du vecteur
-
 
         Mat img_gray;
         cvtColor(imagette,img_gray ,COLOR_BGR2GRAY);
@@ -109,13 +119,20 @@ namespace traitement_imagettes
 
         // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
 
-        features.push_back(std::to_string(pourcentage_noir(normalized)));
 
         features.push_back(largeurhauteur(agrandie));
         //features.push_back(perimetre_centre_masse_avg_centroid(normalized));
 
 
         // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
+
+
+        auto features_zoned = zoning(normalized,Vec2i(4,4),mes_features_for_zoning);
+
+        for (const auto& zone : features_zoned) {
+            features.insert(features.end(),zone.begin(),zone.end());
+
+        }
 
         string ligne = "";
         for (int i = 0; i < features.size()-1; i++)
