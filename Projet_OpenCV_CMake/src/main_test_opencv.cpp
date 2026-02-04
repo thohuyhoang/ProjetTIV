@@ -167,7 +167,7 @@ int main (int argc, char* argv[]) {
 	creationfichierfeatures(fichierfeatures);
 
 	std::vector<std::string> scan;
-	for (const auto& entry : fs::directory_iterator("../src/testfeatures")) {
+	for (const auto& entry : fs::directory_iterator("../src/test_features")) {
 		if (entry.is_regular_file()) {
 			scan.push_back(entry.path().filename().string());
 		}
@@ -176,7 +176,7 @@ int main (int argc, char* argv[]) {
 	for (const auto& entry : scan)
 	{
 		// Charger l'image couleur
-		cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
+		cv::Mat imagette = cv::imread("../src/test_features/" + entry);
 
 		if (imagette.empty()) {
 			std::cerr << "Erreur : impossible de lire l'image" << std::endl;
