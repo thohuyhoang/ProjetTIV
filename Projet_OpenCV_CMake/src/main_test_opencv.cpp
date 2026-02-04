@@ -133,14 +133,15 @@ void creationfichierfeatures(const string& chemin)
 	myfile << "@RELATION FEATURES" << endl;
 	myfile << "@ATTRIBUTE pourcentage_noir NUMERIC" << endl;
 
-	myfile << "@ATTRIBUTE largeur NUMERIC" << endl;
-	myfile << "@ATTRIBUTE hauteur NUMERIC" << endl;
+	myfile << "@ATTRIBUTE largeur_sur_hauteur NUMERIC" << endl;
 
+
+	/*
 	myfile << "@ATTRIBUTE centre_masse_x NUMERIC" << endl;
 	myfile << "@ATTRIBUTE centre_masse_y NUMERIC" << endl;
 	myfile << "@ATTRIBUTE aire NUMERIC" << endl;
 	myfile << "@ATTRIBUTE perimetre NUMERIC" << endl;
-
+	*/
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 
 
@@ -148,7 +149,94 @@ void creationfichierfeatures(const string& chemin)
 	myfile << "@DATA" << endl;
 	myfile.close();
 }
+void normalisationfeatures(const string& entree,const string& sortie)
+{
+	ifstream myfile;
+	myfile.open(entree);
 
+	ofstream norm;
+	norm.open(sortie,ios::app);
+
+
+
+	string line;
+	bool donnees = false;
+	bool firsttime = true;
+	vector<double> mins;
+	vector<double> maxs;
+	vector<vector<double>> features;
+	while (getline (myfile, line)) {
+		// Output the text from the file
+
+		if (donnees == true)
+		{
+
+
+			stringstream ss(line);
+			string feat;
+			char del = ',';
+			if (firsttime){
+				vector<double> data;
+				while (getline(ss, feat, del))
+				{
+					double val = stod(feat);
+					mins.push_back(val);
+
+					maxs.push_back(val);
+					data.push_back(val);
+				}
+				features.push_back(data);
+				firsttime=false;
+			}
+			else
+			{
+				int compteur =0;
+				vector<double> data;
+				while (getline(ss, feat, del))
+				{
+					double val = stod(feat);
+					if (val < mins[compteur])
+					{
+						mins[compteur] = val;
+					}
+					else if (val > maxs[compteur])
+					{
+						maxs[compteur] = val;
+					}
+					data.push_back(val);
+
+					compteur++;
+				}
+				features.push_back(data);
+
+			}
+
+
+		}
+		if (line == "@DATA")
+		{
+			donnees = true;
+		}
+	}
+	for (vector<double> feature : features)
+	{
+		string ligne;
+		for (int i = 0; i < feature.size()-1; i++)
+		{
+			ligne += to_string((feature[i]-mins[i])/(maxs[i]-mins[i])) + "," ;
+		}
+		int last = feature.size()-1;
+		ligne += to_string((feature[last]-mins[last])/(maxs[last]-mins[last]));
+
+		norm << ligne << endl;
+
+	}
+
+	myfile.close();
+	norm.close();
+
+
+}
 int main (int argc, char* argv[]) {
 
 
@@ -165,9 +253,13 @@ int main (int argc, char* argv[]) {
 
 	string fichierfeatures = "../features.arff";
 	creationfichierfeatures(fichierfeatures);
+	string featuresn = "../featuresnormalized.arff";
+	creationfichierfeatures(featuresn);
+
+	string dossier_imagettes = "../src/testfeatures";
 
 	std::vector<std::string> scan;
-	for (const auto& entry : fs::directory_iterator("../src/test_features")) {
+	for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {
 		if (entry.is_regular_file()) {
 			scan.push_back(entry.path().filename().string());
 		}
@@ -176,7 +268,7 @@ int main (int argc, char* argv[]) {
 	for (const auto& entry : scan)
 	{
 		// Charger l'image couleur
-		cv::Mat imagette = cv::imread("../src/test_features/" + entry);
+		cv::Mat imagette = cv::imread(dossier_imagettes + '/' + entry);
 
 		if (imagette.empty()) {
 			std::cerr << "Erreur : impossible de lire l'image" << std::endl;
@@ -185,11 +277,14 @@ int main (int argc, char* argv[]) {
 		traitement(imagette,fichierfeatures);
 	}
 
+	normalisationfeatures(fichierfeatures, featuresn);
+
+
 	/* Pour traiter juste une imagette
 	cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
 	traitement(imagette,fichierfeatures);
 	*/
-	waitKey();
+
 
 
 
