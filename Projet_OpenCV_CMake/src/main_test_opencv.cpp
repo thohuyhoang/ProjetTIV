@@ -155,26 +155,87 @@ void normalisationfeatures(const string& entree,const string& sortie)
 	myfile.open(entree);
 
 	ofstream norm;
-	norm.open(sortie);
-	norm.close();
+	norm.open(sortie,ios::app);
+
 
 
 	string line;
 	bool donnees = false;
+	bool firsttime = true;
+	vector<double> mins;
+	vector<double> maxs;
+	vector<vector<double>> features;
 	while (getline (myfile, line)) {
 		// Output the text from the file
 
 		if (donnees == true)
 		{
-			cout <<line<< endl;
+
+
+			stringstream ss(line);
+			string feat;
+			char del = ',';
+			if (firsttime){
+				vector<double> data;
+				while (getline(ss, feat, del))
+				{
+					double val = stod(feat);
+					mins.push_back(val);
+
+					maxs.push_back(val);
+					data.push_back(val);
+				}
+				features.push_back(data);
+				firsttime=false;
+			}
+			else
+			{
+				int compteur =0;
+				vector<double> data;
+				while (getline(ss, feat, del))
+				{
+					double val = stod(feat);
+					if (val < mins[compteur])
+					{
+						mins[compteur] = val;
+					}
+					else if (val > maxs[compteur])
+					{
+						maxs[compteur] = val;
+					}
+					data.push_back(val);
+
+					compteur++;
+				}
+				features.push_back(data);
+
+			}
+
+
 		}
 		if (line == "@DATA")
 		{
 			donnees = true;
 		}
 	}
+	for (vector<double> feature : features)
+	{
+		string ligne;
+		for (int i = 0; i < feature.size()-1; i++)
+		{
+			ligne += to_string((feature[i]-mins[i])/(maxs[i]-mins[i])) + "," ;
+		}
+		int last = feature.size()-1;
+		ligne += to_string((feature[last]-mins[last])/(maxs[last]-mins[last]));
+
+		norm << ligne << endl;
+
+	}
 
 	myfile.close();
+	norm.close();
+
+
 }
 int main (int argc, char* argv[]) {
 
@@ -224,7 +285,7 @@ int main (int argc, char* argv[]) {
 	cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
 	traitement(imagette,fichierfeatures);
 	*/
-	waitKey();
+
 
 
 
