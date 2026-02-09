@@ -10,8 +10,13 @@ using namespace std;
 using namespace cv;
 namespace traitement_imagettes
 {
+
+    extern Vec2i zones;
+    extern vector<string> feature_names;
+    extern vector<string> feature_names_for_zoning;
+
     void traitement(const cv::Mat& imagette, const string& sortie);
-    float pourcentage_noir(const cv::Mat& imagette);
+    string pourcentage_noir(const cv::Mat& imagette);
     string largeurhauteur(const cv::Mat& imagette);
     string perimetre_centre_masse_avg_centroid(const cv::Mat& imagette);
     void traitement(const cv::Mat& imagette);

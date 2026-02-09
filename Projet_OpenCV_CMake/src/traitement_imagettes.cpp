@@ -13,13 +13,35 @@ using namespace std;
 RNG rng(12345);
 namespace traitement_imagettes
 {
+
+    Vec2i zones = Vec2i(1,1);
+
+    //Les fonctions d'extractions de features doivent prendre en paramètre uniquement l'image et renvoyer un string
+    vector<string> feature_names = {
+        "@ATTRIBUTE largeur NUMERIC \n@ATTRIBUTE hauteur NUMERIC",
+    };
+    vector<function<string(Mat&)>> features_functions = {
+        largeurhauteur,
+    };
+
+    vector<string> feature_names_for_zoning = {
+        "@ATTRIBUTE pourcentage_noir NUMERIC",
+        "@ATTRIBUTE centre_masse_x NUMERIC \n@ATTRIBUTE centre_masse_y NUMERIC \n@ATTRIBUTE aire NUMERIC\n @ATTRIBUTE perimetre NUMERIC\n@ATTRIBUTE avg_dist_from_centroid NUMERIC"
+    };
+    vector<function<string(const Mat&)>> features_functions_for_zoning = {
+        pourcentage_noir,
+        perimetre_centre_masse_avg_centroid
+    };
+
+
+
     vector<string> mes_features_for_zoning(const Mat& normalized) {
 
         vector<string> features;
 
-        features.push_back(std::to_string(pourcentage_noir(normalized)));
-
-        features.push_back(perimetre_centre_masse_avg_centroid(normalized));
+        for (const auto& fn : features_functions_for_zoning) {
+            features.push_back(fn(normalized));
+        }
 
         return features;
     }
@@ -45,10 +67,6 @@ namespace traitement_imagettes
 
         Mat img_cropped;
         extraire_rect(thresh,img_cropped);
-
-
-
-
 
 
         //Option 1 : Déformer (nul)
@@ -99,9 +117,6 @@ namespace traitement_imagettes
             }
         }
 
-        imshow("normalized", normalized);
-        waitKey();
-
 
 
         /* Pour afficher l'image
@@ -117,20 +132,20 @@ namespace traitement_imagettes
 
         imshow( "Contours", drawing );*/
 
-        // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
 
+        //Appel des fonctions d'extraction de features
 
-        features.push_back(largeurhauteur(img_cropped));
+        for (const auto& fn : features_functions) {
+            features.push_back(fn(normalized));
+        }
 
-        // --- AJOUTEZ LAPPEL DE VOS FEATURES ICI --- //
-
-
-        auto features_zoned = zoning(normalized,Vec2i(4,4),mes_features_for_zoning);
+        auto features_zoned = zoning(normalized,zones,mes_features_for_zoning);
 
         for (const auto& zone : features_zoned) {
             features.insert(features.end(),zone.begin(),zone.end());
 
         }
+
 
         string ligne = "";
         for (int i = 0; i < features.size()-1; i++)
@@ -244,14 +259,14 @@ namespace traitement_imagettes
 
     }
 
-    float pourcentage_noir(const Mat& imagette_cropped) //Pourcentage de pixels noirs dans la Bounding box
+    string pourcentage_noir(const Mat& imagette_cropped) //Pourcentage de pixels noirs dans la Bounding box
     {
         int t = countNonZero(imagette_cropped);
         int s = imagette_cropped.size().area();
         int nbpixelsnoir = s-t;
         float pourcent = (float)nbpixelsnoir/(float)s;
 
-        return pourcent;
+        return std::to_string(pourcent);
 
     }
 

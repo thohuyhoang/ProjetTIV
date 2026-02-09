@@ -55,7 +55,6 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 		//l'angle d'une scan non penché c'est 35.2°
 		im=rotate_image(dossierentree + "/" + entry,angleDeg-35.2);
 		//imshow("image",im);
-		//waitKey(0);
 		//cv::imwrite("../../baseTest_rotated/rotated_"+entry, im);
 
 		//cout << ratio << endl;
@@ -131,18 +130,15 @@ void creationfichierfeatures(const string& chemin)
 
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 	myfile << "@RELATION FEATURES" << endl;
-	myfile << "@ATTRIBUTE pourcentage_noir NUMERIC" << endl;
 
-	myfile << "@ATTRIBUTE largeur NUMERIC" << endl;
-	myfile << "@ATTRIBUTE hauteur NUMERIC" << endl;
-
-	myfile << "@ATTRIBUTE centre_masse_x NUMERIC" << endl;
-	myfile << "@ATTRIBUTE centre_masse_y NUMERIC" << endl;
-	myfile << "@ATTRIBUTE aire NUMERIC" << endl;
-	myfile << "@ATTRIBUTE perimetre NUMERIC" << endl;
-
-	// --- AJOUTEZ VOS FEATURES ICI --- //
-
+	for (const string& name : feature_names) {
+		myfile << name << endl;
+	}
+	for (int i=0;i<zones[0]*zones[1];i++) {
+		for (const string& name : feature_names_for_zoning) {
+			myfile << name << endl;
+		}
+	}
 
 	myfile << endl;
 	myfile << "@DATA" << endl;
@@ -189,8 +185,6 @@ int main (int argc, char* argv[]) {
 	cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
 	traitement(imagette,fichierfeatures);
 	*/
-	waitKey();
-
 
 
 
