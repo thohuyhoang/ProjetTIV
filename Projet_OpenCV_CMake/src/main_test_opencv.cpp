@@ -247,7 +247,17 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		// std::string dossierentree = argv[1];
 		// std::string dossier_sortie = argv[2];
 
-		//extraction(dossierentree,dossier_sortie);
+		// std::string dossierentree = "../../../sub_base/data";
+		// std::string dossier_sortie = "../../../sub_base/data_processed";
+		//
+		// for (const auto& entry : fs::directory_iterator(dossierentree)) {
+		// 	if (entry.is_directory()) {
+		// 		cout << dossier_sortie + "/" + entry.path().filename().string() << endl;
+		// 		extraction(entry.path(),dossier_sortie + "/" + entry.path().filename().string());
+		// 	}
+		// }
+
+
 
 		string fichierfeatures = "../features.arff";
 		creationfichierfeatures(fichierfeatures);
