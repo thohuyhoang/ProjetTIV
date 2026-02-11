@@ -254,7 +254,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		string featuresn = "../featuresnormalized.arff";
 		creationfichierfeatures(featuresn);
 
-		string dossier_imagettes = "../src/test_features";
+		string dossier_imagettes = "../src/sub_base/train";
 
 		std::vector<std::string> scan;
 		for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {
@@ -265,6 +265,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 
 		for (const auto& entry : scan)
 		{
+			cout << entry << endl;
 			// Charger l'image couleur
 			cv::Mat imagette = cv::imread(dossier_imagettes + '/' + entry);
 
@@ -272,7 +273,13 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 				std::cerr << "Erreur : impossible de lire l'image" << std::endl;
 				return -1;
 			}
-			traitement(imagette,fichierfeatures);
+			try {
+				traitement(imagette,fichierfeatures);
+			}catch(std::invalid_argument e){
+				std::cout << "Error: " << e.what()  << std::endl;
+			}catch (cv::Exception e) {
+				std::cout << "Error: " << e.what() << std::endl;
+			}
 		}
 
 		normalisationfeatures(fichierfeatures, featuresn);
