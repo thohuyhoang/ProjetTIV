@@ -14,7 +14,7 @@ RNG rng(12345);
 namespace traitement_imagettes
 {
 
-    Vec2i zones = Vec2i(1,1);
+    Vec2i zones = Vec2i(3,3);
 
     //Les fonctions d'extractions de features doivent prendre en paramètre uniquement l'image et renvoyer un string
     vector<string> feature_names = {

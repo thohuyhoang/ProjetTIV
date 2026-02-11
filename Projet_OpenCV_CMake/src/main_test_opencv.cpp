@@ -1,9 +1,11 @@
 #include <iostream>
+#include <regex>
 
 #include "traitement_imagettes.h"
 
 
 using namespace std;
+using std::regex;
 
 #include "opencv2/imgproc.hpp"
 #include "opencv2/highgui.hpp"
@@ -140,13 +142,16 @@ void creationfichierfeatures(const string& chemin)
 	for (const string& name : feature_names) {
 		myfile << name << endl;
 	}
+
+	std::regex pattern("@ATTRIBUTE ");
 	for (int i=0;i<zones[0]*zones[1];i++) {
 		for (const string& name : feature_names_for_zoning) {
-			myfile << name << endl;
+			string new_name = std::regex_replace(name,pattern,"@ATTRIBUTE " + to_string(i));
+			myfile << new_name << endl;
 		}
 	}
 
-	myfile << "@ATTRIBUTE label string" << endl;
+	myfile << "@ATTRIBUTE class {attention,bombe,bonhomme,bonhomme-couche,cascade,eclair,F,feu,interdit,mort,P,vague,voiture,croix,R}" << endl;
 
 	myfile << endl;
 	myfile << "@DATA" << endl;
@@ -242,17 +247,26 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		}
 
 	}
+	std::regex pattern2("-?nan");
 	for (int i =0; i<features.size();i++)
 	{
 		vector<double> feature = features[i];
 		string ligne;
 		for (int i = 0; i < feature.size(); i++)
 		{
-			ligne += to_string((feature[i]-mins[i])/(maxs[i]-mins[i])) + "," ;
+			if (isnan(feature[i])) {
+				ligne += "?,";
+			}
+
+			else {
+				ligne += to_string((feature[i]-mins[i])/(maxs[i]-mins[i])) + "," ;
+			}
 		}
 		ligne += labels[i];
 
-		norm << ligne << endl;
+		string new_ligne = std::regex_replace(ligne,pattern2,"?");
+
+		norm << new_ligne << endl;
 
 	}
 
@@ -288,7 +302,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		string featuresn = "../featuresnormalized.arff";
 		creationfichierfeatures(featuresn);
 
-		string dossier_imagettes = "../src/test_features";
+		string dossier_imagettes = "../../../sub_base/train";
 
 		std::vector<std::string> scan;
 		for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {
