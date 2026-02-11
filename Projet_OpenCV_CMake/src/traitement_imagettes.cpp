@@ -117,7 +117,7 @@ namespace traitement_imagettes
             }
         }
 
-        //imshow("normalized", normalized);
+        imshow("normalized", normalized);
 
 
 
@@ -288,16 +288,17 @@ namespace traitement_imagettes
         std::vector<std::vector<cv::Point>> contours;
         std::vector<cv::Vec4i> hierarchy;
 
+        Mat inv;
+        bitwise_not(imagette,inv);
 
         cv::findContours(imagette, contours, hierarchy,
                          cv::RETR_LIST, cv::CHAIN_APPROX_SIMPLE);
 
         // Premier contour
-        std::vector<cv::Point> cnt = contours[0];
 
 
-        // Moments
-        cv::Moments M = cv::moments(cnt);
+        Moments M = moments(inv);
+
 
         // Affichage des moments
         /*
@@ -310,19 +311,35 @@ namespace traitement_imagettes
         */
         double cx = (M.m10/M.m00 );
         double cy = (M.m01/ M.m00);
-        double area = contourArea(cnt);
-        /*std::cout<<"cx: "<<cx<<" cy:  "<<cy<<std::endl;
-        std::cout<<"area: "<<area<<std::endl;*/
-        double perimeter = arcLength(cnt,true);
-        std::cout<<"perimeter: "<<perimeter<<std::endl;
         Point centroid = Point(cx,cy);
-        float totalDistance = 0.0f;
-        for (const auto& pt : cnt) {
-            // cv::norm computes the Euclidean distance
-            totalDistance += cv::norm(pt - centroid);
-        }
 
-        double avg_centroidal_radius = totalDistance / cnt.size();
+        /* Affichage du centroide
+        line(imagette,Point(floor(cx),floor(cy)),Point(floor(cx+10),floor(cy+10)),Scalar(100,0,0),5);
+
+        imshow("ligne", imagette);
+        waitKey();
+        */
+        double area =0;
+        double perimeter = 0;
+        double avg_centroidal_radius=0;
+        for (vector<Point> cnt :contours)
+        {
+            area += contourArea(cnt);
+            perimeter += arcLength(cnt,true);
+
+            float totalDistance = 0.0f;
+            for (const auto& pt : cnt) {
+                // cv::norm computes the Euclidean distance
+                totalDistance += cv::norm(pt - centroid);
+            }
+            avg_centroidal_radius += totalDistance / cnt.size();
+        }
+        area /= contours.size();
+        perimeter /= contours.size();
+        avg_centroidal_radius/= contours.size();
+        std::cout << "Area: " << area << std::endl;
+        std::cout << "Perimeter: " << perimeter << std::endl;
+        //std::cout<<"perimeter: "<<perimeter<<std::endl;
 
         return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
     }
