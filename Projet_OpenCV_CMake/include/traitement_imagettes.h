@@ -15,7 +15,7 @@ namespace traitement_imagettes
     extern vector<string> feature_names;
     extern vector<string> feature_names_for_zoning;
 
-    void traitement(const cv::Mat& imagette, const string& sortie);
+    void traitement(const cv::Mat& imagette, const string& sortie,const string& entry);
     string pourcentage_noir(const cv::Mat& imagette);
     string largeurhauteur(const cv::Mat& imagette);
     string perimetre_centre_masse_avg_centroid(const cv::Mat& imagette);

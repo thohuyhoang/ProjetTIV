@@ -146,6 +146,8 @@ void creationfichierfeatures(const string& chemin)
 		}
 	}
 
+	myfile << "@ATTRIBUTE label string" << endl;
+
 	myfile << endl;
 	myfile << "@DATA" << endl;
 	myfile.close();
@@ -165,9 +167,11 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 	vector<double> mins;
 	vector<double> maxs;
 	vector<vector<double>> features;
+	vector<string> labels;
 	while (getline (myfile, line)) {
 		// Output the text from the file
 
+		//donnees devient vrai dès qu'on a passé la ligne @DATA
 		if (donnees == true)
 		{
 
@@ -175,15 +179,28 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 			stringstream ss(line);
 			string feat;
 			char del = ',';
+
+			//Initialisation des mins et maxs
 			if (firsttime){
 				vector<double> data;
 				while (getline(ss, feat, del))
 				{
-					double val = stod(feat);
-					mins.push_back(val);
+					try
+					{
+						double val = stod(feat);
+						cout << val <<endl;
+						mins.push_back(val);
 
-					maxs.push_back(val);
-					data.push_back(val);
+						maxs.push_back(val);
+						data.push_back(val);
+					}
+					catch (const std::invalid_argument&)
+					{
+						labels.push_back(feat);
+						cout << "Argument is invalid\n";
+					}
+
+
 				}
 				features.push_back(data);
 				firsttime=false;
@@ -194,6 +211,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 				vector<double> data;
 				while (getline(ss, feat, del))
 				{
+					try {
 					double val = stod(feat);
 					if (val < mins[compteur])
 					{
@@ -206,6 +224,12 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 					data.push_back(val);
 
 					compteur++;
+					}
+					catch (const std::invalid_argument&)
+					{
+						labels.push_back(feat);
+						cout << "Argument is invalid\n";
+					}
 				}
 				features.push_back(data);
 
@@ -217,16 +241,17 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		{
 			donnees = true;
 		}
+
 	}
-	for (vector<double> feature : features)
+	for (int i =0; i<features.size();i++)
 	{
+		vector<double> feature = features[i];
 		string ligne;
-		for (int i = 0; i < feature.size()-1; i++)
+		for (int i = 0; i < feature.size(); i++)
 		{
 			ligne += to_string((feature[i]-mins[i])/(maxs[i]-mins[i])) + "," ;
 		}
-		int last = feature.size()-1;
-		ligne += to_string((feature[last]-mins[last])/(maxs[last]-mins[last]));
+		ligne += labels[i];
 
 		norm << ligne << endl;
 
@@ -272,7 +297,8 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 				std::cerr << "Erreur : impossible de lire l'image" << std::endl;
 				return -1;
 			}
-			traitement(imagette,fichierfeatures);
+			traitement(imagette,fichierfeatures,entry);
+
 		}
 
 		normalisationfeatures(fichierfeatures, featuresn);
