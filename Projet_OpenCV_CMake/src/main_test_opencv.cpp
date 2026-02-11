@@ -135,7 +135,7 @@ void creationfichierfeatures(const string& chemin)
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 	myfile << "@RELATION FEATURES" << endl;
 
-	myfile << "@ATTRIBUTE largeur NUMERIC \n@ATTRIBUTE hauteur NUMERIC" << endl;
+	myfile << "@ATTRIBUTE largeurhauteur NUMERIC" << endl;
 
 	for (const string& name : feature_names) {
 		myfile << name << endl;
@@ -150,52 +150,141 @@ void creationfichierfeatures(const string& chemin)
 	myfile << "@DATA" << endl;
 	myfile.close();
 }
+void normalisationfeatures(const string& entree,const string& sortie) {
+	ifstream myfile;
+	myfile.open(entree);
 
-int main (int argc, char* argv[]) {
+	ofstream norm;
+	norm.open(sortie,ios::app);
 
 
 
-	// lire des noms des fichiers
-	// if (argc < 2) {
-	// 	throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
-	// }
+	string line;
+	bool donnees = false;
+	bool firsttime = true;
+	vector<double> mins;
+	vector<double> maxs;
+	vector<vector<double>> features;
+	while (getline (myfile, line)) {
+		// Output the text from the file
 
-	std::string dossierentree = argv[1];
-	std::string dossier_sortie = argv[2];
+		if (donnees == true)
+		{
 
-	//extraction(dossierentree,dossier_sortie);
 
-	Mat imagette = imread("../test_img.png");
+			stringstream ss(line);
+			string feat;
+			char del = ',';
+			if (firsttime){
+				vector<double> data;
+				while (getline(ss, feat, del))
+				{
+					double val = stod(feat);
+					mins.push_back(val);
 
-	string fichierfeatures = "../features.arff";
-	creationfichierfeatures(fichierfeatures);
+					maxs.push_back(val);
+					data.push_back(val);
+				}
+				features.push_back(data);
+				firsttime=false;
+			}
+			else
+			{
+				int compteur =0;
+				vector<double> data;
+				while (getline(ss, feat, del))
+				{
+					double val = stod(feat);
+					if (val < mins[compteur])
+					{
+						mins[compteur] = val;
+					}
+					else if (val > maxs[compteur])
+					{
+						maxs[compteur] = val;
+					}
+					data.push_back(val);
 
-	std::vector<std::string> scan;
-	for (const auto& entry : fs::directory_iterator("../src/test_features")) {
-		if (entry.is_regular_file()) {
-			scan.push_back(entry.path().filename().string());
+					compteur++;
+				}
+				features.push_back(data);
+
+			}
+
+
+		}
+		if (line == "@DATA")
+		{
+			donnees = true;
 		}
 	}
-
-	for (const auto& entry : scan)
+	for (vector<double> feature : features)
 	{
-		// Charger l'image couleur
-		cv::Mat imagette = cv::imread("../src/test_features/" + entry);
-
-		if (imagette.empty()) {
-			std::cerr << "Erreur : impossible de lire l'image" << std::endl;
-			return -1;
+		string ligne;
+		for (int i = 0; i < feature.size()-1; i++)
+		{
+			ligne += to_string((feature[i]-mins[i])/(maxs[i]-mins[i])) + "," ;
 		}
-		traitement(imagette,fichierfeatures);
+		int last = feature.size()-1;
+		ligne += to_string((feature[last]-mins[last])/(maxs[last]-mins[last]));
+
+		norm << ligne << endl;
+
 	}
 
-	/* Pour traiter juste une imagette
-	cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
-	traitement(imagette,fichierfeatures);
-	*/
-
-
-
-
-	return EXIT_SUCCESS;
+	myfile.close();
+	norm.close();
 }
+	int main (int argc, char* argv[]) {
+
+
+
+		// lire des noms des fichiers
+		// if (argc < 2) {
+		// 	throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
+		// }
+
+		// std::string dossierentree = argv[1];
+		// std::string dossier_sortie = argv[2];
+
+		//extraction(dossierentree,dossier_sortie);
+
+		string fichierfeatures = "../features.arff";
+		creationfichierfeatures(fichierfeatures);
+		string featuresn = "../featuresnormalized.arff";
+		creationfichierfeatures(featuresn);
+
+		string dossier_imagettes = "../src/test_features";
+
+		std::vector<std::string> scan;
+		for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {
+			if (entry.is_regular_file()) {
+				scan.push_back(entry.path().filename().string());
+			}
+		}
+
+		for (const auto& entry : scan)
+		{
+			// Charger l'image couleur
+			cv::Mat imagette = cv::imread(dossier_imagettes + '/' + entry);
+
+			if (imagette.empty()) {
+				std::cerr << "Erreur : impossible de lire l'image" << std::endl;
+				return -1;
+			}
+			traitement(imagette,fichierfeatures);
+		}
+
+		normalisationfeatures(fichierfeatures, featuresn);
+
+
+		/* Pour traiter juste une imagette
+		cv::Mat imagette = cv::imread("../src/testfeatures/" + entry);
+		traitement(imagette,fichierfeatures);
+		*/
+
+
+
+
+		return EXIT_SUCCESS;
+	}

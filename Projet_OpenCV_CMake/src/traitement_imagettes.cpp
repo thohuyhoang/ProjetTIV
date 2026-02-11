@@ -117,6 +117,9 @@ namespace traitement_imagettes
             }
         }
 
+        //imshow("normalized", normalized);
+
+
 
 
         /* Pour afficher l'image
@@ -135,7 +138,7 @@ namespace traitement_imagettes
 
         //Appel des fonctions d'extraction de features
 
-        features.push_back(largeurhauteur(img_cropped));
+        features.push_back(largeurhauteur(agrandie));
 
         for (const auto& fn : features_functions) {
             features.push_back(fn(normalized));
@@ -155,7 +158,7 @@ namespace traitement_imagettes
             ligne += features[i] + ",";
         }
         ligne += features[features.size()-1];
-        cout << ligne << endl;
+        //cout << ligne << endl;
 
         ofstream myfile;
         myfile.open(sortie,ios::app);
@@ -272,9 +275,12 @@ namespace traitement_imagettes
 
     }
 
-    string largeurhauteur(const Mat& imagette_cropped) //Hauteur et largeur de la bounding box càd de l'image
+    string largeurhauteur(const Mat& agrandie) //Hauteur et largeur de la bounding box càd de l'image
     {
-        return to_string(imagette_cropped.size().width) + ',' + to_string(imagette_cropped.size().height);
+        const double w = agrandie.cols;
+        const double h = agrandie.rows;
+
+        return to_string(w/h);
     }
 
     string perimetre_centre_masse_avg_centroid(const Mat& imagette)
