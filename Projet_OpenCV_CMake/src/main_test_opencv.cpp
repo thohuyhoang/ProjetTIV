@@ -188,7 +188,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 					try
 					{
 						double val = stod(feat);
-						cout << val <<endl;
+
 						mins.push_back(val);
 
 						maxs.push_back(val);
@@ -197,7 +197,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 					catch (const std::invalid_argument&)
 					{
 						labels.push_back(feat);
-						cout << "Argument is invalid\n";
+						//cout << "Argument is invalid\n";
 					}
 
 
@@ -228,7 +228,6 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 					catch (const std::invalid_argument&)
 					{
 						labels.push_back(feat);
-						cout << "Argument is invalid\n";
 					}
 				}
 				features.push_back(data);

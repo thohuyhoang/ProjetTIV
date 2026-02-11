@@ -153,11 +153,10 @@ namespace traitement_imagettes
 
 
         std::string delimiter = "_";
-        cout << "là" << endl;
+
         std::string label = entry.substr(0, entry.find(delimiter));
-        cout << "ici" << endl;
+
         features.push_back(label);
-        cout << "eheh" << endl;
 
         string ligne = "";
         for (int i = 0; i < features.size()-1; i++)
@@ -344,8 +343,8 @@ namespace traitement_imagettes
         area /= contours.size();
         perimeter /= contours.size();
         avg_centroidal_radius/= contours.size();
-        std::cout << "Area: " << area << std::endl;
-        std::cout << "Perimeter: " << perimeter << std::endl;
+        //std::cout << "Area: " << area << std::endl;
+        //std::cout << "Perimeter: " << perimeter << std::endl;
         //std::cout<<"perimeter: "<<perimeter<<std::endl;
 
         return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
