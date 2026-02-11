@@ -26,7 +26,7 @@ namespace traitement_imagettes
 
     vector<string> feature_names_for_zoning = {
         "@ATTRIBUTE pourcentage_noir NUMERIC",
-        "@ATTRIBUTE centre_masse_x NUMERIC \n@ATTRIBUTE centre_masse_y NUMERIC \n@ATTRIBUTE aire NUMERIC\n @ATTRIBUTE perimetre NUMERIC\n@ATTRIBUTE avg_dist_from_centroid NUMERIC"
+        "@ATTRIBUTE centre_masse_x NUMERIC \n@ATTRIBUTE centre_masse_y NUMERIC \n@ATTRIBUTE aire NUMERIC\n@ATTRIBUTE perimetre NUMERIC\n@ATTRIBUTE avg_dist_from_centroid NUMERIC"
     };
     vector<function<string(const Mat&)>> features_functions_for_zoning = {
         pourcentage_noir,
@@ -46,7 +46,7 @@ namespace traitement_imagettes
         return features;
     }
 
-    void traitement(const Mat& imagette, const string& sortie){
+    void traitement(const Mat& imagette, const string& sortie, const string& entry){
 
         vector<string> features;
         //Liste des features, au format string. Un élement du vecteur peut contenir plusieurs features
@@ -151,6 +151,13 @@ namespace traitement_imagettes
 
         }
 
+
+        std::string delimiter = "_";
+        cout << "là" << endl;
+        std::string label = entry.substr(0, entry.find(delimiter));
+        cout << "ici" << endl;
+        features.push_back(label);
+        cout << "eheh" << endl;
 
         string ligne = "";
         for (int i = 0; i < features.size()-1; i++)
