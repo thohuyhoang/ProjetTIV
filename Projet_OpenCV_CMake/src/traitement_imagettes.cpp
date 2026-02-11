@@ -18,10 +18,10 @@ namespace traitement_imagettes
 
     //Les fonctions d'extractions de features doivent prendre en paramètre uniquement l'image et renvoyer un string
     vector<string> feature_names = {
-        "@ATTRIBUTE largeur NUMERIC \n@ATTRIBUTE hauteur NUMERIC",
+
     };
     vector<function<string(Mat&)>> features_functions = {
-        largeurhauteur,
+
     };
 
     vector<string> feature_names_for_zoning = {
@@ -134,6 +134,8 @@ namespace traitement_imagettes
 
 
         //Appel des fonctions d'extraction de features
+
+        features.push_back(largeurhauteur(img_cropped));
 
         for (const auto& fn : features_functions) {
             features.push_back(fn(normalized));

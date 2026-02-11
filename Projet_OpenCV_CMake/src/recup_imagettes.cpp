@@ -122,7 +122,7 @@ namespace recup_imagettes {
     }
 
     void effacer_cadre_rognage(Mat& crop,double ratio) {
-        int largeur_cadre = 5*ratio;
+        int largeur_cadre = 10*ratio;
         Rect roi(largeur_cadre, largeur_cadre, crop.cols - largeur_cadre*2,crop.rows - largeur_cadre*2);
         crop = crop(roi);
     }

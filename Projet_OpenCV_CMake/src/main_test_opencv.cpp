@@ -36,9 +36,13 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 	vector<int> scripteurListe; // Liste de tous les scripteurs
 
 	double ancien_ratio = 0;
+	int i=0;
 
 	for (const auto& entry : scan)
 	{
+
+		cout << i << " / " << scan.size() << endl;
+		i++;
 		// Charger l'image couleur
 		cv::Mat img_rgb = cv::imread(dossierentree + "/" + entry);
 		if (img_rgb.empty()) {
@@ -50,7 +54,7 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 		ancien_ratio = ratio;
 
 
-		cout << entry << endl;
+		// cout << entry << endl;
 		double angleDeg = calculate_image_angle(img_rgb, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
 		im=rotate_image(dossierentree + "/" + entry,angleDeg-35.2);
@@ -94,7 +98,7 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 				myfile << "column  " << colonne << endl;
 				if (tailles[ligne] !="R")
 				{
-					cout << "size " << tailles[ligne] << endl;
+					// cout << "size " << tailles[ligne] << endl;
 					myfile << "size " << tailles[ligne]<< endl;
 				}
 				myfile.close();
@@ -131,6 +135,8 @@ void creationfichierfeatures(const string& chemin)
 	// --- AJOUTEZ VOS FEATURES ICI --- //
 	myfile << "@RELATION FEATURES" << endl;
 
+	myfile << "@ATTRIBUTE largeur NUMERIC \n@ATTRIBUTE hauteur NUMERIC" << endl;
+
 	for (const string& name : feature_names) {
 		myfile << name << endl;
 	}
@@ -150,13 +156,15 @@ int main (int argc, char* argv[]) {
 
 
 	// lire des noms des fichiers
-	if (argc < 2) {
-		throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
-	}
+	// if (argc < 2) {
+	// 	throw std::runtime_error("Not enough arguments. First should be the input directory and the second the output one.");
+	// }
 
 	std::string dossierentree = argv[1];
 	std::string dossier_sortie = argv[2];
+
 	//extraction(dossierentree,dossier_sortie);
+
 	Mat imagette = imread("../test_img.png");
 
 	string fichierfeatures = "../features.arff";
