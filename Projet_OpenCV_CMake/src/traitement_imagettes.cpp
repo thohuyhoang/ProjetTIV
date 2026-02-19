@@ -26,7 +26,7 @@ namespace traitement_imagettes
 
     vector<string> feature_names_for_zoning = {
         "@ATTRIBUTE pourcentage_noir NUMERIC",
-        "@ATTRIBUTE centre_masse_x NUMERIC \n@ATTRIBUTE centre_masse_y NUMERIC \n@ATTRIBUTE aire NUMERIC\n@ATTRIBUTE perimetre NUMERIC\n@ATTRIBUTE avg_dist_from_centroid NUMERIC"
+        "@ATTRIBUTE centre_masse_x NUMERIC \n@ATTRIBUTE centre_masse_y NUMERIC \n@ATTRIBUTE aire NUMERIC\n@ATTRIBUTE perimetre NUMERIC"
     };
     vector<function<string(const Mat&)>> features_functions_for_zoning = {
         pourcentage_noir,
@@ -315,8 +315,15 @@ namespace traitement_imagettes
         std::cout << "mu02: " << M.mu02 << std::endl;
         std::cout << "mu11: " << M.mu11 << std::endl;
         */
+
         double cx = (M.m10/M.m00 );
         double cy = (M.m01/ M.m00);
+        if (!(cx>=0 && cx <= imagette.cols && cy>=0 && cy <= imagette.rows)){
+            cx = imagette.cols/2.0;
+            cy = imagette.rows/2.0;
+
+        }
+
         Point centroid = Point(cx,cy);
 
         /* Affichage du centroide
@@ -340,14 +347,14 @@ namespace traitement_imagettes
             }
             avg_centroidal_radius += totalDistance / cnt.size();
         }
-        area /= contours.size();
-        perimeter /= contours.size();
+
+
         avg_centroidal_radius/= contours.size();
         //std::cout << "Area: " << area << std::endl;
         //std::cout << "Perimeter: " << perimeter << std::endl;
         //std::cout<<"perimeter: "<<perimeter<<std::endl;
 
-        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
+        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter);
     }
 
     string extraire_hu_moments(const Mat& img){
