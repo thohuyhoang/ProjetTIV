@@ -305,7 +305,7 @@ double calculate_image_angle(Mat& img_rgb, std::vector<cv::Point>& position_des_
             "bonhomme",
             "bonhomme-couche",
             "cascade",
-            "croix",
+            "croix-picto",
             "eclair",
             "F",
             "feu",
@@ -356,7 +356,7 @@ double calculate_image_angle(Mat& img_rgb, std::vector<cv::Point>& position_des_
                 "bonhomme",
                 "bonhomme-couche",
                 "cascade",
-                "croix",
+                "croix-picto",
                 "eclair",
                 "F",
                 "feu",
@@ -439,7 +439,7 @@ double calculate_image_angle(Mat& img_rgb, std::vector<cv::Point>& position_des_
     cv::cvtColor(img_rgb, img_gray, cv::COLOR_BGR2GRAY);
 
     // Charger le template
-    cv::Mat templateImg = cv::imread("../croix_picto.png", cv::IMREAD_GRAYSCALE);
+    cv::Mat templateImg = cv::imread("../croix-picto.png", cv::IMREAD_GRAYSCALE);
     if (templateImg.empty()) {
         std::cerr << "Erreur : impossible de lire le template" << std::endl;
         return vector<Point>();
@@ -541,7 +541,7 @@ double calculate_image_angle(Mat& img_rgb, std::vector<cv::Point>& position_des_
             "bonhomme.png",
             "bonhomme-couche.png",
             "cascade.png",
-            "croix_picto.png",
+            "croix-picto.png",
             "eclair.png",
             "F.png",
             "feu.png",

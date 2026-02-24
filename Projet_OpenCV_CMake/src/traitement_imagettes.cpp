@@ -153,6 +153,10 @@ namespace traitement_imagettes
 
         std::string label = entry.substr(0, entry.find(delimiter));
 
+        if (label == "R") {
+            throw std::invalid_argument("Label non conforme");
+        }
+
         features.push_back(label);
 
         string ligne = "";
@@ -172,21 +176,17 @@ namespace traitement_imagettes
 
     void extraire_rect(const Mat& src,Mat& dst)
     {
-        cout << "ok1" << endl;
         Mat inv;
         bitwise_not( src, inv);
 
-        cout << "ok2" << endl;
         vector<vector<Point> > contours;
         findContours( inv, contours, RETR_TREE, CHAIN_APPROX_SIMPLE );
 
-        cout << "ok3" << endl;
         if (contours.empty())
         {
             cout << "IMAGE VIDE AUCUN CONTOUR DETECTE CAS NON GERE" << endl;
             throw std::invalid_argument("image vide");
         }
-        cout << "ok4" << endl;
         vector<vector<Point> > contours_poly( contours.size() );
         vector<Rect> boundRect( contours.size() );
         vector<Point2f>centers( contours.size() );
@@ -196,7 +196,6 @@ namespace traitement_imagettes
         int maxx1 = 0;
         int miny1 = src.rows;
         int maxy1 = 0;
-        cout << "ok5" << endl;
         for( size_t i = 0; i < contours.size(); i++ )
         {
             approxPolyDP( contours[i], contours_poly[i], 3, true );
@@ -213,7 +212,6 @@ namespace traitement_imagettes
 
             }
         }
-        cout << "ok6" << endl;
         Rect r = Rect(minx1,miny1,maxx1-minx1,maxy1-miny1);
 
 

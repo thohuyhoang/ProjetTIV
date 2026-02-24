@@ -20,7 +20,7 @@ using namespace imgProc;
 namespace recup_imagettes {
 
     void crop(Mat im, vector<CropImg>& cropImgs,const std::vector<cv::Point>& position_des_croix,double ratio,bool test=false) {
-        double THRESHOLD_DETECTION = 0.6; //Seuil de detection pour le matchTemplate
+        double THRESHOLD_DETECTION = 0.55; //Seuil de detection pour le matchTemplate
 
         int EPS_NETTOYAGE = 100*ratio;
 

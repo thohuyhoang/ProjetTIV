@@ -1,0 +1,53 @@
+=== Evaluation result ===
+
+Scheme: MultilayerPerceptron
+Options: -L 0.3 -M 0.2 -N 1000 -V 0 -S 0 -E 20 -H t -I -R -output-debug-info
+Relation: FEATURES
+
+=== Summary ===
+
+Correctly Classified Instances        6124               88.4077 %
+Incorrectly Classified Instances       803               11.5923 %
+Kappa statistic                          0.8752
+Mean absolute error                      0.0192
+Root mean squared error                  0.1206
+Relative absolute error                 14.4683 %
+Root relative squared error             46.8391 %
+Total Number of Instances             6927     
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0,921    0,008    0,899      0,921    0,910      0,903    0,990     0,946     attention
+                 0,893    0,007    0,902      0,893    0,897      0,890    0,991     0,947     bombe
+                 0,941    0,005    0,938      0,941    0,940      0,935    0,996     0,972     bonhomme
+                 0,960    0,005    0,931      0,960    0,945      0,941    0,998     0,980     bonhomme-couche
+                 0,802    0,013    0,827      0,802    0,814      0,800    0,979     0,863     cascade
+                 0,876    0,008    0,891      0,876    0,883      0,875    0,972     0,904     eclair
+                 0,917    0,010    0,880      0,917    0,898      0,890    0,995     0,954     F
+                 0,893    0,011    0,865      0,893    0,878      0,869    0,986     0,918     feu
+                 0,911    0,009    0,884      0,911    0,898      0,890    0,989     0,937     interdit
+                 0,861    0,007    0,904      0,861    0,882      0,873    0,979     0,933     mort
+                 0,883    0,008    0,892      0,883    0,887      0,879    0,985     0,937     P
+                 0,768    0,019    0,760      0,768    0,764      0,746    0,965     0,794     vague
+                 0,881    0,006    0,914      0,881    0,897      0,890    0,973     0,923     voiture
+                 0,871    0,008    0,890      0,871    0,880      0,871    0,986     0,930     croix-picto
+Weighted Avg.    0,884    0,009    0,884      0,884    0,884      0,875    0,984     0,924     
+
+=== Confusion Matrix ===
+
+   a   b   c   d   e   f   g   h   i   j   k   l   m   n   <-- classified as
+ 456   5   1   0   5   0   5   4   4   1   9   1   3   1 |   a = attention
+  12 442   3   0   0  31   0   4   1   1   0   1   0   0 |   b = bombe
+   1   5 466   0   2   9   0   0   1  10   0   1   0   0 |   c = bonhomme
+   0   0   0 475   0   0   0   0   1   0   0  19   0   0 |   d = bonhomme-couche
+   2   0   4   2 397   0   9   6   0   4   2  45   0  24 |   e = cascade
+   2  22   7   1   5 432   9   1   1   3   5   1   3   1 |   f = eclair
+   3   0   0   0   8   2 454   1   3   6   6   6   1   5 |   g = F
+   1   4   2   3   3   0   5 441   9   6   9   3   4   4 |   h = feu
+   1   6   0   2   2   1   1  12 451   0   7   4   2   6 |   i = interdit
+   4   3  14   0  11   8   3   5   0 426   3  13   4   1 |   j = mort
+  12   2   0   0   0   0  14  15   6   2 437   0   1   6 |   k = P
+   4   1   0  24  30   0   8   5   1   9   8 380  22   3 |   l = vague
+   6   0   0   3   0   2   0  16   5   2   0  23 436   2 |   m = voiture
+   3   0   0   0  17   0   8   0  27   1   4   3   1 431 |   n = croix-picto

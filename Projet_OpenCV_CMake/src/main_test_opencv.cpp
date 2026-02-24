@@ -43,7 +43,7 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 	for (const auto& entry : scan)
 	{
 
-		cout << i << " / " << scan.size() << endl;
+		cout << i << " / " << scan.size() << "( " << entry << " )" << endl;
 		i++;
 		// Charger l'image couleur
 		cv::Mat img_rgb = cv::imread(dossierentree + "/" + entry);
@@ -139,10 +139,12 @@ void creationfichierfeatures(const string& chemin)
 
 	myfile << "@ATTRIBUTE largeurhauteur NUMERIC" << endl;
 
+	//Noms des attributs qui sont pas dans le zonning
 	for (const string& name : feature_names) {
 		myfile << name << endl;
 	}
 
+	//Noms des attributs qui font du zoning
 	std::regex pattern("@ATTRIBUTE ");
 	for (int i=0;i<zones[0]*zones[1];i++) {
 		for (const string& name : feature_names_for_zoning) {
@@ -151,7 +153,7 @@ void creationfichierfeatures(const string& chemin)
 		}
 	}
 
-	myfile << "@ATTRIBUTE class {attention,bombe,bonhomme,bonhomme-couche,cascade,eclair,F,feu,interdit,mort,P,vague,voiture,croix,R}" << endl;
+	myfile << "@ATTRIBUTE class {attention,bombe,bonhomme,bonhomme-couche,cascade,eclair,F,feu,interdit,mort,P,vague,voiture,croix-picto}" << endl;
 
 	myfile << endl;
 	myfile << "@DATA" << endl;
@@ -285,11 +287,14 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		// std::string dossierentree = argv[1];
 		// std::string dossier_sortie = argv[2];
 
-		// std::string dossierentree = "../../../sub_base/data";
-		// std::string dossier_sortie = "../../../sub_base/data_processed";
+		// std::string dossierentree = "../../../sub_base/test";
+		// std::string dossier_sortie = "../../../sub_base/test_processed";
 		//
+		// int i=0;
 		// for (const auto& entry : fs::directory_iterator(dossierentree)) {
 		// 	if (entry.is_directory()) {
+		// 		cout << "Scripter " << i << endl;
+		// 		i++;
 		// 		cout << dossier_sortie + "/" + entry.path().filename().string() << endl;
 		// 		extraction(entry.path(),dossier_sortie + "/" + entry.path().filename().string());
 		// 	}
@@ -302,12 +307,17 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		string featuresn = "../featuresnormalized.arff";
 		creationfichierfeatures(featuresn);
 
-		string dossier_imagettes = "../../../sub_base/train";
+		//Attention, doit contenir des dossiers correspondants aux scripters
+		string dossier_imagettes = "../../../sub_base/data_processed";
 
 		std::vector<std::string> scan;
 		for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {
-			if (entry.is_regular_file()) {
-				scan.push_back(entry.path().filename().string());
+			if (entry.is_directory()) {
+				for (const auto& file : fs::directory_iterator(entry)) {
+					if (file.is_regular_file()) {
+						scan.push_back(entry.path().filename().string() + "/" + file.path().filename().string());
+					}
+				}
 			}
 		}
 
@@ -323,7 +333,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 			}
 
 			try {
-				traitement(imagette,fichierfeatures,entry);
+				traitement(imagette,fichierfeatures,entry.substr(entry.find_last_of("/") + 1));
 			}catch(std::invalid_argument e){
 				std::cout << "Error: " << e.what()  << std::endl;
 			}catch (cv::Exception e) {
