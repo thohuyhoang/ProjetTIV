@@ -56,7 +56,7 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 		ancien_ratio = ratio;
 
 
-		// cout << entry << endl;
+		cout << entry << endl;
 		double angleDeg = calculate_image_angle(img_rgb, position_des_croix);
 		//l'angle d'une scan non penché c'est 35.2°
 		im=rotate_image(dossierentree + "/" + entry,angleDeg-35.2);
@@ -88,7 +88,7 @@ int extraction(const string& dossierentree, const string& dossier_sortie){
 				int ligne = i/5;
 				int colonne = i%5;
 				string new_path = dossier_sortie  + "/" + picto[ligne] + "_" + to_string(scripteur/100) + "_" +
-					to_string(scripteur%100) + "_" + to_string(ligne) + "_" + to_string(colonne);
+					to_string(scripteur%100) + "_" + to_string(ligne) + "_" + to_string(colonne) + "_" + entry;
 				ofstream myfile;
 				myfile.open(new_path + ".txt");
 				myfile << "Projet TIV, Yannick Ancel, Arthur Coquet, Isidore Gomendy, Tho Huy Hoang, Marie Revol" << endl;
@@ -287,8 +287,8 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		// std::string dossierentree = argv[1];
 		// std::string dossier_sortie = argv[2];
 
-		// std::string dossierentree = "../../../sub_base/test";
-		// std::string dossier_sortie = "../../../sub_base/test_processed";
+		// std::string dossierentree = "../../../base/test";
+		// std::string dossier_sortie = "../../../base/test_processed";
 		//
 		// int i=0;
 		// for (const auto& entry : fs::directory_iterator(dossierentree)) {
@@ -308,7 +308,7 @@ void normalisationfeatures(const string& entree,const string& sortie) {
 		creationfichierfeatures(featuresn);
 
 		//Attention, doit contenir des dossiers correspondants aux scripters
-		string dossier_imagettes = "../../../sub_base/data_processed";
+		string dossier_imagettes = "../../../base/data_processed";
 
 		std::vector<std::string> scan;
 		for (const auto& entry : fs::directory_iterator(dossier_imagettes)) {

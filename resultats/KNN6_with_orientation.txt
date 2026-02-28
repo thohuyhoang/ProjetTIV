@@ -1,0 +1,53 @@
+=== Evaluation result ===
+
+Scheme: IBk
+Options: -K 3 -W 0 -A "weka.core.neighboursearch.LinearNNSearch -A \"weka.core.EuclideanDistance -R first-last\""
+Relation: FEATURES
+
+=== Summary ===
+
+Correctly Classified Instances        2209               93.8004 %
+Incorrectly Classified Instances       146                6.1996 %
+Kappa statistic                          0.9332
+Mean absolute error                      0.0115
+Root mean squared error                  0.0829
+Relative absolute error                  8.6585 %
+Root relative squared error             32.1993 %
+Total Number of Instances             2355     
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0,961    0,007    0,909      0,961    0,934      0,930    0,986     0,964     attention
+                 0,976    0,005    0,936      0,976    0,955      0,952    0,990     0,960     bombe
+                 0,974    0,003    0,969      0,974    0,971      0,969    0,991     0,972     bonhomme
+                 0,989    0,001    0,984      0,989    0,986      0,985    1,000     0,999     bonhomme-couche
+                 0,889    0,009    0,877      0,889    0,883      0,875    0,969     0,913     cascade
+                 0,971    0,003    0,966      0,971    0,968      0,966    0,994     0,975     eclair
+                 0,982    0,009    0,896      0,982    0,937      0,933    0,996     0,968     F
+                 0,855    0,002    0,974      0,855    0,910      0,906    0,964     0,922     feu
+                 0,957    0,010    0,877      0,957    0,915      0,910    0,983     0,944     interdit
+                 0,936    0,002    0,974      0,936    0,955      0,952    0,996     0,980     mort
+                 0,939    0,009    0,899      0,939    0,918      0,912    0,991     0,916     P
+                 0,846    0,004    0,947      0,846    0,894      0,888    0,965     0,903     vague
+                 0,975    0,002    0,969      0,975    0,972      0,970    0,997     0,989     voiture
+                 0,873    0,002    0,967      0,873    0,918      0,913    0,975     0,944     croix-picto
+Weighted Avg.    0,938    0,005    0,940      0,938    0,938      0,934    0,986     0,954     
+
+=== Confusion Matrix ===
+
+   a   b   c   d   e   f   g   h   i   j   k   l   m   n   <-- classified as
+ 149   2   0   0   0   0   0   1   2   0   1   0   0   0 |   a = attention
+   0 160   0   0   0   3   0   0   1   0   0   0   0   0 |   b = bombe
+   1   0 186   0   1   1   0   0   0   2   0   0   0   0 |   c = bonhomme
+   0   0   0 180   0   0   0   0   0   0   0   2   0   0 |   d = bonhomme-couche
+   1   1   0   2 136   0   1   0   1   1   4   3   0   3 |   e = cascade
+   0   2   1   0   2 168   0   0   0   0   0   0   0   0 |   f = eclair
+   1   0   0   0   1   0 164   0   0   0   0   0   0   1 |   g = F
+   5   6   1   0   1   1   0 147   5   0   5   1   0   0 |   h = feu
+   0   0   0   0   0   0   3   2 157   0   2   0   0   0 |   i = interdit
+   0   0   4   1   4   1   0   0   0 147   0   0   0   0 |   j = mort
+   4   0   0   0   0   0   4   0   3   0 169   0   0   0 |   k = P
+   1   0   0   0   7   0   7   1   0   1   4 143   5   0 |   l = vague
+   0   0   0   0   0   0   0   0   1   0   0   2 158   1 |   m = voiture
+   2   0   0   0   3   0   4   0   9   0   3   0   0 145 |   n = croix-picto

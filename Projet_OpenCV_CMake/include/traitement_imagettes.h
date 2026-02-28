@@ -21,6 +21,7 @@ namespace traitement_imagettes
     string perimetre_centre_masse_avg_centroid(const cv::Mat& imagette);
     void traitement(const cv::Mat& imagette);
     string extraire_hu_moments(const Mat& imagette);
+    string orientation_globale(const Mat& imagette);
 
     void extraire_rect(const Mat& src,Mat& dst);
 

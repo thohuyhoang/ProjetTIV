@@ -14,19 +14,21 @@ RNG rng(12345);
 namespace traitement_imagettes
 {
 
-    Vec2i zones = Vec2i(3,3);
+    Vec2i zones = Vec2i(4,4);
 
     //Les fonctions d'extractions de features doivent prendre en paramètre uniquement l'image et renvoyer un string
     vector<string> feature_names = {
-
+        "@ATTRIBUTE pourcentage_noir_global NUMERIC",
+        "@ATTRIBUTE centre_masse_x_global NUMERIC \n@ATTRIBUTE centre_masse_y_global NUMERIC \n@ATTRIBUTE aire_global NUMERIC\n@ATTRIBUTE perimetre_global NUMERIC\n@ATTRIBUTE avg_centroidal_radius_global NUMERIC"
     };
     vector<function<string(Mat&)>> features_functions = {
-
+        pourcentage_noir,
+        perimetre_centre_masse_avg_centroid
     };
 
     vector<string> feature_names_for_zoning = {
         "@ATTRIBUTE pourcentage_noir NUMERIC",
-        "@ATTRIBUTE centre_masse_x NUMERIC \n@ATTRIBUTE centre_masse_y NUMERIC \n@ATTRIBUTE aire NUMERIC\n@ATTRIBUTE perimetre NUMERIC"
+        "@ATTRIBUTE centre_masse_x_global NUMERIC \n@ATTRIBUTE centre_masse_y_global NUMERIC \n@ATTRIBUTE aire_global NUMERIC\n@ATTRIBUTE perimetre_global NUMERIC\n@ATTRIBUTE avg_centroidal_radius NUMERIC"
     };
     vector<function<string(const Mat&)>> features_functions_for_zoning = {
         pourcentage_noir,
@@ -174,6 +176,7 @@ namespace traitement_imagettes
 
     }
 
+
     void extraire_rect(const Mat& src,Mat& dst)
     {
         Mat inv;
@@ -287,6 +290,20 @@ namespace traitement_imagettes
         return to_string(w/h);
     }
 
+    //feature a vérifier
+    string orientation_globale(const Mat& imagette) {
+
+        Mat inv;
+        bitwise_not(imagette,inv);
+
+        Moments M = moments(inv);
+
+        double teta = 0.5*(atan(2*M.m11/(M.m20-M.m02)));
+
+        return to_string(teta);
+    }
+
+
     string perimetre_centre_masse_avg_centroid(const Mat& imagette)
     {
         std::vector<std::vector<cv::Point>> contours;
@@ -333,26 +350,28 @@ namespace traitement_imagettes
         double area =0;
         double perimeter = 0;
         double avg_centroidal_radius=0;
+
+        float totalDistance = 0.0f;
+        int total_points = 0;
         for (vector<Point> cnt :contours)
         {
             area += contourArea(cnt);
             perimeter += arcLength(cnt,true);
 
-            float totalDistance = 0.0f;
             for (const auto& pt : cnt) {
                 // cv::norm computes the Euclidean distance
                 totalDistance += cv::norm(pt - centroid);
+                total_points++;
             }
-            avg_centroidal_radius += totalDistance / cnt.size();
         }
 
 
-        avg_centroidal_radius/= contours.size();
+        avg_centroidal_radius = totalDistance/total_points;
         //std::cout << "Area: " << area << std::endl;
         //std::cout << "Perimeter: " << perimeter << std::endl;
         //std::cout<<"perimeter: "<<perimeter<<std::endl;
 
-        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter);
+        return to_string(cx) + "," + to_string(cy) + "," + to_string(area) + "," + to_string(perimeter) + "," + to_string(avg_centroidal_radius);
     }
 
     string extraire_hu_moments(const Mat& img){
