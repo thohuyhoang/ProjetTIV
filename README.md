@@ -31,14 +31,6 @@ Comme pour l'étape précédente, nous faisons un template matching pour récup�
 
 Enfin, nous reportons toutes les données colléctées sur chaque imagette (nom du pictogramme, taille, numéro de scripteur...) dans un fichier texte du même nom que l'imagette PNG.
 
-## Performances
-
-### Taux de succès
-
-|                    | Taille de la base  | Nombre d'éléments bien traités | Taux de succès |
-|--------------------|:------------------:|:------------------------------:|:--------------:|
-|Base d'images       | 806                | 793                            |98,39 %         |
-|Base de test finale | 12                 | 0                              |0 %             |
 
 ### Qualité de l'extraction
 
